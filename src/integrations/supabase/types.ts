@@ -14,7 +14,288 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      cities: {
+        Row: {
+          code: string
+          crafting_bonus: string[] | null
+          id: number
+          is_black_market: boolean
+          is_dangerous: boolean
+          market_tax_rate: number
+          name_pt: string
+          refining_bonus: string | null
+          sort_order: number
+          transport_risk: Database["public"]["Enums"]["transport_risk"]
+        }
+        Insert: {
+          code: string
+          crafting_bonus?: string[] | null
+          id?: number
+          is_black_market?: boolean
+          is_dangerous?: boolean
+          market_tax_rate?: number
+          name_pt: string
+          refining_bonus?: string | null
+          sort_order?: number
+          transport_risk?: Database["public"]["Enums"]["transport_risk"]
+        }
+        Update: {
+          code?: string
+          crafting_bonus?: string[] | null
+          id?: number
+          is_black_market?: boolean
+          is_dangerous?: boolean
+          market_tax_rate?: number
+          name_pt?: string
+          refining_bonus?: string | null
+          sort_order?: number
+          transport_risk?: Database["public"]["Enums"]["transport_risk"]
+        }
+        Relationships: []
+      }
+      items: {
+        Row: {
+          category: string
+          created_at: string
+          enchant: number
+          icon_url: string | null
+          id: number
+          name_pt: string
+          tier: number
+          unique_name: string
+        }
+        Insert: {
+          category?: string
+          created_at?: string
+          enchant?: number
+          icon_url?: string | null
+          id?: number
+          name_pt: string
+          tier?: number
+          unique_name: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          enchant?: number
+          icon_url?: string | null
+          id?: number
+          name_pt?: string
+          tier?: number
+          unique_name?: string
+        }
+        Relationships: []
+      }
+      orders: {
+        Row: {
+          city_id: number
+          closed_at: string | null
+          cost_basis: number | null
+          created_at: string
+          id: string
+          item_id: number
+          market_tax_percent: number
+          notes: string | null
+          qty: number
+          quality: number
+          realized_profit: number | null
+          risk_level: Database["public"]["Enums"]["transport_risk"]
+          setup_fee: number
+          status: Database["public"]["Enums"]["order_status"]
+          total: number | null
+          transport_cost: number
+          type: Database["public"]["Enums"]["order_type"]
+          unit_price: number
+        }
+        Insert: {
+          city_id: number
+          closed_at?: string | null
+          cost_basis?: number | null
+          created_at?: string
+          id?: string
+          item_id: number
+          market_tax_percent?: number
+          notes?: string | null
+          qty: number
+          quality?: number
+          realized_profit?: number | null
+          risk_level?: Database["public"]["Enums"]["transport_risk"]
+          setup_fee?: number
+          status?: Database["public"]["Enums"]["order_status"]
+          total?: number | null
+          transport_cost?: number
+          type: Database["public"]["Enums"]["order_type"]
+          unit_price: number
+        }
+        Update: {
+          city_id?: number
+          closed_at?: string | null
+          cost_basis?: number | null
+          created_at?: string
+          id?: string
+          item_id?: number
+          market_tax_percent?: number
+          notes?: string | null
+          qty?: number
+          quality?: number
+          realized_profit?: number | null
+          risk_level?: Database["public"]["Enums"]["transport_risk"]
+          setup_fee?: number
+          status?: Database["public"]["Enums"]["order_status"]
+          total?: number | null
+          transport_cost?: number
+          type?: Database["public"]["Enums"]["order_type"]
+          unit_price?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "orders_city_id_fkey"
+            columns: ["city_id"]
+            isOneToOne: false
+            referencedRelation: "cities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orders_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      price_history: {
+        Row: {
+          buy_price: number | null
+          city_id: number
+          id: number
+          item_id: number
+          quality: number
+          sell_price: number | null
+          ts: string
+          volume: number | null
+        }
+        Insert: {
+          buy_price?: number | null
+          city_id: number
+          id?: number
+          item_id: number
+          quality?: number
+          sell_price?: number | null
+          ts?: string
+          volume?: number | null
+        }
+        Update: {
+          buy_price?: number | null
+          city_id?: number
+          id?: number
+          item_id?: number
+          quality?: number
+          sell_price?: number | null
+          ts?: string
+          volume?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "price_history_city_id_fkey"
+            columns: ["city_id"]
+            isOneToOne: false
+            referencedRelation: "cities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "price_history_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      prices: {
+        Row: {
+          avg_price: number | null
+          buy_price: number | null
+          city_id: number
+          id: number
+          item_id: number
+          quality: number
+          sell_price: number | null
+          source: Database["public"]["Enums"]["price_source"]
+          updated_at: string
+          volume: number | null
+        }
+        Insert: {
+          avg_price?: number | null
+          buy_price?: number | null
+          city_id: number
+          id?: number
+          item_id: number
+          quality?: number
+          sell_price?: number | null
+          source?: Database["public"]["Enums"]["price_source"]
+          updated_at?: string
+          volume?: number | null
+        }
+        Update: {
+          avg_price?: number | null
+          buy_price?: number | null
+          city_id?: number
+          id?: number
+          item_id?: number
+          quality?: number
+          sell_price?: number | null
+          source?: Database["public"]["Enums"]["price_source"]
+          updated_at?: string
+          volume?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "prices_city_id_fkey"
+            columns: ["city_id"]
+            isOneToOne: false
+            referencedRelation: "cities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "prices_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      settings: {
+        Row: {
+          api_sync_enabled: boolean
+          capital_disponivel: number
+          daily_focus: number
+          id: number
+          premium: boolean
+          server: string
+          tolerancia_risco: number
+        }
+        Insert: {
+          api_sync_enabled?: boolean
+          capital_disponivel?: number
+          daily_focus?: number
+          id?: number
+          premium?: boolean
+          server?: string
+          tolerancia_risco?: number
+        }
+        Update: {
+          api_sync_enabled?: boolean
+          capital_disponivel?: number
+          daily_focus?: number
+          id?: number
+          premium?: boolean
+          server?: string
+          tolerancia_risco?: number
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -23,7 +304,10 @@ export type Database = {
       [_ in never]: never
     }
     Enums: {
-      [_ in never]: never
+      order_status: "open" | "partial" | "filled" | "cancelled"
+      order_type: "buy" | "sell"
+      price_source: "manual" | "api"
+      transport_risk: "baixo" | "medio" | "alto"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +434,11 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      order_status: ["open", "partial", "filled", "cancelled"],
+      order_type: ["buy", "sell"],
+      price_source: ["manual", "api"],
+      transport_risk: ["baixo", "medio", "alto"],
+    },
   },
 } as const
