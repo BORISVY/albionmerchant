@@ -1,0 +1,1 @@
+revoke execute on function public.log_price_history() from public, anon, authenticated;
