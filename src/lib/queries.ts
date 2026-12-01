@@ -1,4 +1,5 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient, useSuspenseQuery, queryOptions } from "@tanstack/react-query";
+import { readMarket } from "./market.functions";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables, TablesInsert, TablesUpdate } from "@/integrations/supabase/types";
 
@@ -9,49 +10,13 @@ export type Order = Tables<"orders">;
 export type Settings = Tables<"settings">;
 export type PriceHistory = Tables<"price_history">;
 
-export function useCities() {
-  return useQuery({
-    queryKey: ["cities"],
-    queryFn: async () => {
-      const { data, error } = await supabase.from("cities").select("*").order("sort_order");
-      if (error) throw error;
-      return data;
-    },
-    staleTime: 5 * 60 * 1000,
-  });
-}
-
-export function useItems() {
-  return useQuery({
-    queryKey: ["items"],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("items")
-        .select("*")
-        .order("category")
-        .order("tier")
-        .order("enchant")
-        .order("name_pt")
-        .limit(5000);
-      if (error) throw error;
-      return data;
-    },
-    staleTime: 60 * 1000,
-  });
-}
-
+export const appQueryOptions = queryOptions({ queryKey: ["market"], queryFn: () => readMarket(), staleTime: 30000 });
+export function useMarket() { return useSuspenseQuery(appQueryOptions); }
+export function useCities() { const { data } = useMarket(); return { data: data.cities }; }
+export function useItems() { const { data } = useMarket(); return { data: data.items }; }
 export function usePrices(filter?: { itemId?: number; cityId?: number }) {
-  return useQuery({
-    queryKey: ["prices", filter ?? {}],
-    queryFn: async () => {
-      let q = supabase.from("prices").select("*").order("updated_at", { ascending: false }).limit(5000);
-      if (filter?.itemId) q = q.eq("item_id", filter.itemId);
-      if (filter?.cityId) q = q.eq("city_id", filter.cityId);
-      const { data, error } = await q;
-      if (error) throw error;
-      return data;
-    },
-  });
+ const { data } = useMarket();
+ return { data: data.prices.filter(p => (!filter?.itemId || p.item_id === filter.itemId) && (!filter?.cityId || p.city_id === filter.cityId)) };
 }
 
 export function usePriceHistory(itemId?: number, cityId?: number, quality?: number) {
@@ -59,12 +24,13 @@ export function usePriceHistory(itemId?: number, cityId?: number, quality?: numb
     queryKey: ["price_history", itemId, cityId, quality],
     enabled: !!itemId && !!cityId && !!quality,
     queryFn: async () => {
+      if (!itemId || !cityId || !quality) return [];
       const { data, error } = await supabase
         .from("price_history")
         .select("*")
-        .eq("item_id", itemId!)
-        .eq("city_id", cityId!)
-        .eq("quality", quality!)
+        .eq("item_id", itemId)
+        .eq("city_id", cityId)
+        .eq("quality", quality)
         .order("ts")
         .limit(2000);
       if (error) throw error;
@@ -73,35 +39,12 @@ export function usePriceHistory(itemId?: number, cityId?: number, quality?: numb
   });
 }
 
-export function useOrders() {
-  return useQuery({
-    queryKey: ["orders"],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("orders")
-        .select("*")
-        .order("created_at", { ascending: false });
-      if (error) throw error;
-      return data;
-    },
-  });
-}
-
-export function useSettings() {
-  return useQuery({
-    queryKey: ["settings"],
-    queryFn: async () => {
-      const { data, error } = await supabase.from("settings").select("*").eq("id", 1).maybeSingle();
-      if (error) throw error;
-      return data;
-    },
-    staleTime: 5 * 60 * 1000,
-  });
-}
+export function useOrders() { const { data } = useMarket(); return { data: data.orders }; }
+export function useSettings() { const { data } = useMarket(); return { data: data.settings }; }
 
 function useInvalidate(keys: string[]) {
   const qc = useQueryClient();
-  return () => keys.forEach((k) => qc.invalidateQueries({ queryKey: [k] }));
+  return () => { qc.invalidateQueries({ queryKey: ["market"] }); keys.forEach((k) => qc.invalidateQueries({ queryKey: [k] })); };
 }
 
 export function useUpsertPrice() {

@@ -8,3 +8,8 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+## Application conventions
+- Use one shared Query dataset loaded through a public server function; browser mutations use the generated client and RLS. This keeps route reads consistent.
+- Keep domain calculations in pure modules and assert rules with concrete unit tests. This prevents financial regressions.
+- Keep each content page as a file route and share the navigation shell. This preserves native routing.

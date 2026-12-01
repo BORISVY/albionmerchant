@@ -41,7 +41,7 @@ export interface RrrInput {
 
 export function computeRrr(i: RrrInput) {
   if (i.privateIsland) return { bonusTotal: 0, rrr: 0 };
-  let bonusTotal = BONUS.base;
+  let bonusTotal: number = BONUS.base;
   if (i.specialty === "refining") bonusTotal += BONUS.refining;
   if (i.specialty === "crafting") bonusTotal += BONUS.crafting;
   if (i.dayBonus === "silver") bonusTotal += BONUS.silverDay;
