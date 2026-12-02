@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useMemo, useCallback } from "react";
-import { MapContainer as LeafletMapContainer, TileLayer, Polygon, CircleMarker, Popup, Tooltip, useMapEvents, LayerGroup, Polyline, ImageOverlay } from "react-leaflet";
+import { MapContainer as LeafletMapContainer, TileLayer, Polygon, CircleMarker, Popup, Tooltip, useMapEvents, LayerGroup, Polyline } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { ZONES, Zone, getZoneById, ZONE_TYPE_COLORS, BIOME_COLORS, getConnectedZones } from "@/data/zones";
@@ -158,13 +158,15 @@ export function MapContainer({
         maxBounds={[[15000, -15000], [-15000, 15000]]}
         maxBoundsViscosity={1.0}
       >
-        {/* Mapa do jogo Albion Online (th.gl) - Mapa oficial do jogo */}
-        <ImageOverlay
-          url="https://cdn.th.gl/albion-online/map-tiles/world/opengraph-image.jpg"
-          bounds={[[15000, -15000], [-15000, 15000]]}
-          opacity={1}
-          alt="Mapa do mundo de Albion Online (mapa oficial do jogo)"
+        {/* Mapa do jogo Albion Online (th.gl) - TileLayer oficial do jogo */}
+        <TileLayer
+          url="https://cdn.th.gl/albion-online/map-tiles/world/{z}/{x}/{y}.webp"
+          attribution='Mapa: <a href="https://albiononline.th.gl" target="_blank">The Hidden Gaming Lair (th.gl)</a> | Dados: Albion Online'
+          maxZoom={18}
+          minZoom={2}
+          tileSize={256}
           crossOrigin="anonymous"
+          errorTileUrl="https://cdn.th.gl/albion-online/map-tiles/world/opengraph-image.jpg"
         />
 
         {/* Conexões entre zonas */}
