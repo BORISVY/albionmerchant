@@ -63,33 +63,62 @@ export const readMarket = createServerFn({ method: 'GET' }).handler(async (): Pr
   return { cities: cities.data ?? [], items: items.data ?? [], prices: prices.data ?? [], orders: orders.data ?? [], settings: settings.data };
 });
 
-type CatalogRow = Pick<
-  TablesInsert<'items'>,
-  | 'unique_name' | 'name_pt' | 'category' | 'tier' | 'enchant' | 'item_power' | 'weight'
-  | 'max_quality' | 'shop_category' | 'shop_subcategory' | 'slot_type' | 'crafting_category'
->;
+type CatalogRow = {
+  unique_name: string;
+  name_pt: string;
+  category: string;
+  tier: number;
+  enchant: number;
+  item_power: number | null;
+  weight: number | null;
+  max_quality: number | null;
+  shop_category: string | null;
+  shop_subcategory: string | null;
+  slot_type: string | null;
+  crafting_category: string | null;
+};
 
+type CatalogInsert = CatalogRow & { icon_url: string };
+type CatalogBaseInsert = Pick<CatalogRow, 'unique_name' | 'name_pt' | 'category' | 'tier' | 'enchant'> & { icon_url: string };
+
+/**
+ * Importa o catálogo completo de forma idempotente.
+ * Se a migration ainda não foi aplicada, importa ao menos os campos que já existem
+ * e ignora o encantamento .4, que o banco antigo rejeita.
+ */
 export const seedFullCatalog = createServerFn({ method: 'POST' }).handler(async () => {
   const client = dataClient();
   const raw = (await import('@/data/catalogo-completo.json?raw')).default;
   const catalog = JSON.parse(raw) as CatalogRow[];
   const chunkSize = 400;
   let saved = 0;
+  let degraded = false;
 
   for (let index = 0; index < catalog.length; index += chunkSize) {
-    const rows = catalog.slice(index, index + chunkSize).map((item) => ({
+    const rows: CatalogInsert[] = catalog.slice(index, index + chunkSize).map((item) => ({
       ...item,
       icon_url: iconUrl(item.unique_name),
     }));
-    const { error } = await client.from('items').upsert(rows, { onConflict: 'unique_name' });
-    if (error) {
-      if (error.code === '42703') throw new Error('O banco ainda não foi atualizado. Aplique a migration do catálogo no Supabase e tente novamente.');
-      throw new Error(`Falha ao importar o catálogo: ${error.message}`);
+
+    let chunkSaved = rows.length;
+    let { error } = await client.from('items').upsert(rows, { onConflict: 'unique_name' });
+    if (error && (error.code === '42703' || error.code === '23514')) {
+      degraded = true;
+      const baseRows: CatalogBaseInsert[] = rows
+        .filter((row) => row.enchant <= 3)
+        .map(({ unique_name, name_pt, category, tier, enchant, icon_url }) => ({
+          unique_name, name_pt, category, tier, enchant, icon_url,
+        }));
+      chunkSaved = baseRows.length;
+      error = baseRows.length
+        ? (await client.from('items').upsert(baseRows, { onConflict: 'unique_name' })).error
+        : null;
     }
-    saved += rows.length;
+    if (error) throw new Error(`Falha ao importar o catálogo: ${error.message}`);
+    saved += chunkSaved;
   }
 
-  return { saved, total: catalog.length };
+  return { saved, total: catalog.length, degraded };
 });
 
 type AodpPriceRow = {
