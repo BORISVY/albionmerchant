@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AlertasRouteImport } from './routes/alertas'
 import { Route as BuildsRouteImport } from './routes/builds'
 import { Route as CalculadoraRouteImport } from './routes/calculadora'
 import { Route as CatalogoRouteImport } from './routes/catalogo'
@@ -22,6 +23,11 @@ import { Route as RecomendadorRouteImport } from './routes/recomendador'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AlertasRoute = AlertasRouteImport.update({
+  id: '/alertas',
+  path: '/alertas',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BuildsRoute = BuildsRouteImport.update({
@@ -67,6 +73,7 @@ const RecomendadorRoute = RecomendadorRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/alertas': typeof AlertasRoute
   '/builds': typeof BuildsRoute
   '/calculadora': typeof CalculadoraRoute
   '/catalogo': typeof CatalogoRoute
@@ -78,6 +85,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/alertas': typeof AlertasRoute
   '/builds': typeof BuildsRoute
   '/calculadora': typeof CalculadoraRoute
   '/catalogo': typeof CatalogoRoute
@@ -90,6 +98,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/alertas': typeof AlertasRoute
   '/builds': typeof BuildsRoute
   '/calculadora': typeof CalculadoraRoute
   '/catalogo': typeof CatalogoRoute
@@ -103,6 +112,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/alertas'
     | '/builds'
     | '/calculadora'
     | '/catalogo'
@@ -114,6 +124,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/alertas'
     | '/builds'
     | '/calculadora'
     | '/catalogo'
@@ -125,6 +136,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/alertas'
     | '/builds'
     | '/calculadora'
     | '/catalogo'
@@ -137,6 +149,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AlertasRoute: typeof AlertasRoute
   BuildsRoute: typeof BuildsRoute
   CalculadoraRoute: typeof CalculadoraRoute
   CatalogoRoute: typeof CatalogoRoute
@@ -154,6 +167,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/alertas': {
+      id: '/alertas'
+      path: '/alertas'
+      fullPath: '/alertas'
+      preLoaderRoute: typeof AlertasRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/builds': {
@@ -217,6 +237,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AlertasRoute: AlertasRoute,
   BuildsRoute: BuildsRoute,
   CalculadoraRoute: CalculadoraRoute,
   CatalogoRoute: CatalogoRoute,

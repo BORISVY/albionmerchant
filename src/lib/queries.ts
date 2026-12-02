@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { useMutation, useQuery, useQueryClient, useSuspenseQuery, queryOptions } from "@tanstack/react-query";
 import { readMarket, readMarketHistory, seedFullCatalog, syncPricesBatch } from "./market.functions";
 import { supabase } from "@/integrations/supabase/client";
@@ -423,4 +424,81 @@ export function useDeleteBuild() {
     },
     onSuccess: inv,
   });
+}
+
+// ---------- Alertas de preço ----------
+
+export type PriceAlert = Tables<"price_alerts">;
+
+export const priceAlertsQueryOptions = queryOptions({
+  queryKey: ["price_alerts"],
+  queryFn: async () => {
+    const { data, error } = await supabase
+      .from("price_alerts")
+      .select("*")
+      .order("created_at", { ascending: false });
+    if (error) throw error;
+    return data ?? [];
+  },
+  staleTime: 30 * 1000, // 30s
+});
+export function usePriceAlerts() { return useQuery(priceAlertsQueryOptions); }
+
+export function useCreatePriceAlert() {
+  const inv = useInvalidate(["price_alerts"]);
+  return useMutation({
+    mutationFn: (alert: TablesInsert<"price_alerts">) => withAttribution(alert, ["created_by"], async (value) => {
+      const { error } = await supabase.from("price_alerts").insert(value as TablesInsert<"price_alerts">);
+      return { error };
+    }),
+    onSuccess: inv,
+  });
+}
+
+export function useUpdatePriceAlert() {
+  const inv = useInvalidate(["price_alerts"]);
+  return useMutation({
+    mutationFn: ({ id, patch }: { id: string; patch: TablesUpdate<"price_alerts"> }) =>
+      withAttribution({ ...patch, id }, ["updated_by"], async ({ id: alertId, ...value }) => {
+        const { error } = await supabase.from("price_alerts").update(value as TablesUpdate<"price_alerts">).eq("id", alertId as string);
+        return { error };
+      }),
+    onSuccess: inv,
+  });
+}
+
+export function useDeletePriceAlert() {
+  const inv = useInvalidate(["price_alerts"]);
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from("price_alerts").delete().eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: inv,
+  });
+}
+
+// Verifica alertas ativos contra preços atuais (chamar periodicamente ou ao carregar)
+export function useCheckPriceAlerts() {
+  const alerts = usePriceAlerts();
+  const prices = usePrices();
+
+  return useMemo(() => {
+    if (!alerts.data || !prices.data) return [];
+    const triggered: PriceAlert[] = [];
+    for (const alert of alerts.data) {
+      if (!alert.is_active) continue;
+      const price = prices.data.find(p =>
+        p.item_id === alert.item_id &&
+        p.city_id === alert.city_id &&
+        p.quality === alert.quality
+      );
+      if (alert.alert_type === "buy_below" && price?.buy_price != null && price.buy_price <= alert.target_price) {
+        triggered.push(alert);
+      } else if (alert.alert_type === "sell_above" && price?.sell_price != null && price.sell_price >= alert.target_price) {
+        triggered.push(alert);
+      }
+    }
+    return triggered;
+  }, [alerts.data, prices.data]);
 }

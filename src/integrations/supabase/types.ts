@@ -237,6 +237,61 @@ export type Database = {
           },
         ]
       }
+      price_alerts: {
+        Row: {
+          alert_type: string
+          city_id: number
+          created_at: string
+          created_by: string | null
+          id: string
+          is_active: boolean
+          item_id: number
+          quality: number
+          target_price: number
+          triggered_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          alert_type: string
+          city_id: number
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_active?: boolean
+          item_id: number
+          quality?: number
+          target_price: number
+          triggered_at?: string | null
+        }
+        Update: {
+          alert_type?: string
+          city_id?: number
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_active?: boolean
+          item_id?: number
+          quality?: number
+          target_price?: number
+          triggered_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "price_alerts_city_id_fkey"
+            columns: ["city_id"]
+            isOneToOne: false
+            referencedRelation: "cities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "price_alerts_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       price_history: {
         Row: {
           buy_price: number | null
@@ -408,6 +463,7 @@ export type Database = {
       [_ in never]: never
     }
     Enums: {
+      alert_type: "buy_below" | "sell_above"
       order_status: "open" | "partial" | "filled" | "cancelled"
       order_type: "buy" | "sell"
       price_source: "manual" | "api"
@@ -539,6 +595,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      alert_type: ["buy_below", "sell_above"],
       order_status: ["open", "partial", "filled", "cancelled"],
       order_type: ["buy", "sell"],
       price_source: ["manual", "api"],
