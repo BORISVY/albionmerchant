@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "14.17"
   }
   public: {
     Tables: {
@@ -27,6 +27,7 @@ export type Database = {
           sort_order: number
           transport_risk: Database["public"]["Enums"]["transport_risk"]
         }
+        ComputedFields: never
         Insert: {
           code: string
           crafting_bonus?: string[] | null
@@ -64,6 +65,7 @@ export type Database = {
           tier: number
           unique_name: string
         }
+        ComputedFields: never
         Insert: {
           category?: string
           created_at?: string
@@ -107,6 +109,7 @@ export type Database = {
           type: Database["public"]["Enums"]["order_type"]
           unit_price: number
         }
+        ComputedFields: never
         Insert: {
           city_id: number
           closed_at?: string | null
@@ -122,7 +125,7 @@ export type Database = {
           risk_level?: Database["public"]["Enums"]["transport_risk"]
           setup_fee?: number
           status?: Database["public"]["Enums"]["order_status"]
-          total?: number | null
+          total?: never
           transport_cost?: number
           type: Database["public"]["Enums"]["order_type"]
           unit_price: number
@@ -142,7 +145,7 @@ export type Database = {
           risk_level?: Database["public"]["Enums"]["transport_risk"]
           setup_fee?: number
           status?: Database["public"]["Enums"]["order_status"]
-          total?: number | null
+          total?: never
           transport_cost?: number
           type?: Database["public"]["Enums"]["order_type"]
           unit_price?: number
@@ -175,6 +178,7 @@ export type Database = {
           ts: string
           volume: number | null
         }
+        ComputedFields: never
         Insert: {
           buy_price?: number | null
           city_id: number
@@ -225,6 +229,7 @@ export type Database = {
           updated_at: string
           volume: number | null
         }
+        ComputedFields: never
         Insert: {
           avg_price?: number | null
           buy_price?: number | null
@@ -276,6 +281,7 @@ export type Database = {
           server: string
           tolerancia_risco: number
         }
+        ComputedFields: never
         Insert: {
           api_sync_enabled?: boolean
           capital_disponivel?: number
