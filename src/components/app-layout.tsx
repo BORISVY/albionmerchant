@@ -29,7 +29,7 @@ export function AppLayout({ children, title, subtitle, actions }: {
           </div>
           <div>
             <div className="font-display text-base font-bold leading-tight text-gold-gradient">Albion Merchant</div>
-            <div className="text-[11px] uppercase tracking-widest text-muted-foreground">Painel do mercador</div>
+            <div className="text-[11px] uppercase text-muted-foreground">Painel do mercador</div>
           </div>
         </div>
         <nav className="flex-1 space-y-1 px-3 py-4">
@@ -53,18 +53,18 @@ export function AppLayout({ children, title, subtitle, actions }: {
           })}
         </nav>
         <div className="border-t border-sidebar-border px-5 py-4 text-[11px] text-muted-foreground">
-          Dados: cadastro manual ou Albion Data Project. Nunca inventados.
+          Albion Merchant · Fase 1
         </div>
       </aside>
 
-      <div className="flex min-h-screen flex-1 flex-col md:pl-60">
+      <div className="flex min-h-screen min-w-0 flex-1 flex-col md:pl-60">
         <header className="sticky top-0 z-10 border-b border-border bg-background/80 backdrop-blur">
           <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4">
             <div>
               <h1 className="text-2xl font-bold text-gold-gradient">{title}</h1>
               {subtitle && <p className="text-sm text-muted-foreground">{subtitle}</p>}
             </div>
-            {actions && <div className="flex items-center gap-2">{actions}</div>}
+            {actions && <div className="flex min-w-0 flex-wrap items-center gap-2">{actions}</div>}
           </div>
           <nav className="flex gap-1 overflow-x-auto px-4 pb-2 md:hidden">
             {NAV.map(({ to, label }) => (

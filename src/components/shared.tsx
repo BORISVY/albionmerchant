@@ -39,7 +39,7 @@ export function itemLabel(i: Item) {
 }
 
 export function ItemSelect({ items, value, onChange, placeholder = "Selecione um item", filter }: {
-  items: Item[]; value?: number; onChange: (id: number) => void; placeholder?: string; filter?: (i: Item) => boolean;
+  items: Item[]; value?: number | undefined; onChange: (id: number) => void; placeholder?: string; filter?: (i: Item) => boolean;
 }) {
   const [q, setQ] = useState("");
   const list = useMemo(() => {
@@ -89,7 +89,7 @@ export function ItemSelect({ items, value, onChange, placeholder = "Selecione um
 }
 
 export function CitySelect({ cities, value, onChange, placeholder = "Cidade", allowAll, exclude }: {
-  cities: City[]; value?: number | "all"; onChange: (id: number | "all") => void; placeholder?: string; allowAll?: boolean; exclude?: (c: City) => boolean;
+  cities: City[]; value?: number | "all" | undefined; onChange: (id: number | "all") => void; placeholder?: string; allowAll?: boolean; exclude?: (c: City) => boolean;
 }) {
   return (
     <Select value={value === undefined ? "" : String(value)} onValueChange={(v) => onChange(v === "all" ? "all" : Number(v))}>
@@ -109,7 +109,7 @@ export function CitySelect({ cities, value, onChange, placeholder = "Cidade", al
   );
 }
 
-export function QualitySelect({ value, onChange, allowAll }: { value?: number | "all"; onChange: (q: number | "all") => void; allowAll?: boolean }) {
+export function QualitySelect({ value, onChange, allowAll }: { value?: number | "all" | undefined; onChange: (q: number | "all") => void; allowAll?: boolean }) {
   return (
     <Select value={value === undefined ? "" : String(value)} onValueChange={(v) => onChange(v === "all" ? "all" : Number(v))}>
       <SelectTrigger><SelectValue placeholder="Qualidade" /></SelectTrigger>

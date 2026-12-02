@@ -1,0 +1,221 @@
+UniqueName,name_pt,category,tier,enchant
+T4_ORE,Minério T4.0,resource,4,0
+T4_ORE_LEVEL1@1,Minério T4.1,resource,4,1
+T4_ORE_LEVEL2@2,Minério T4.2,resource,4,2
+T4_ORE_LEVEL3@3,Minério T4.3,resource,4,3
+T5_ORE,Minério T5.0,resource,5,0
+T5_ORE_LEVEL1@1,Minério T5.1,resource,5,1
+T5_ORE_LEVEL2@2,Minério T5.2,resource,5,2
+T5_ORE_LEVEL3@3,Minério T5.3,resource,5,3
+T6_ORE,Minério T6.0,resource,6,0
+T6_ORE_LEVEL1@1,Minério T6.1,resource,6,1
+T6_ORE_LEVEL2@2,Minério T6.2,resource,6,2
+T6_ORE_LEVEL3@3,Minério T6.3,resource,6,3
+T7_ORE,Minério T7.0,resource,7,0
+T7_ORE_LEVEL1@1,Minério T7.1,resource,7,1
+T7_ORE_LEVEL2@2,Minério T7.2,resource,7,2
+T7_ORE_LEVEL3@3,Minério T7.3,resource,7,3
+T8_ORE,Minério T8.0,resource,8,0
+T8_ORE_LEVEL1@1,Minério T8.1,resource,8,1
+T8_ORE_LEVEL2@2,Minério T8.2,resource,8,2
+T8_ORE_LEVEL3@3,Minério T8.3,resource,8,3
+T4_WOOD,Madeira T4.0,resource,4,0
+T4_WOOD_LEVEL1@1,Madeira T4.1,resource,4,1
+T4_WOOD_LEVEL2@2,Madeira T4.2,resource,4,2
+T4_WOOD_LEVEL3@3,Madeira T4.3,resource,4,3
+T5_WOOD,Madeira T5.0,resource,5,0
+T5_WOOD_LEVEL1@1,Madeira T5.1,resource,5,1
+T5_WOOD_LEVEL2@2,Madeira T5.2,resource,5,2
+T5_WOOD_LEVEL3@3,Madeira T5.3,resource,5,3
+T6_WOOD,Madeira T6.0,resource,6,0
+T6_WOOD_LEVEL1@1,Madeira T6.1,resource,6,1
+T6_WOOD_LEVEL2@2,Madeira T6.2,resource,6,2
+T6_WOOD_LEVEL3@3,Madeira T6.3,resource,6,3
+T7_WOOD,Madeira T7.0,resource,7,0
+T7_WOOD_LEVEL1@1,Madeira T7.1,resource,7,1
+T7_WOOD_LEVEL2@2,Madeira T7.2,resource,7,2
+T7_WOOD_LEVEL3@3,Madeira T7.3,resource,7,3
+T8_WOOD,Madeira T8.0,resource,8,0
+T8_WOOD_LEVEL1@1,Madeira T8.1,resource,8,1
+T8_WOOD_LEVEL2@2,Madeira T8.2,resource,8,2
+T8_WOOD_LEVEL3@3,Madeira T8.3,resource,8,3
+T4_FIBER,Fibra T4.0,resource,4,0
+T4_FIBER_LEVEL1@1,Fibra T4.1,resource,4,1
+T4_FIBER_LEVEL2@2,Fibra T4.2,resource,4,2
+T4_FIBER_LEVEL3@3,Fibra T4.3,resource,4,3
+T5_FIBER,Fibra T5.0,resource,5,0
+T5_FIBER_LEVEL1@1,Fibra T5.1,resource,5,1
+T5_FIBER_LEVEL2@2,Fibra T5.2,resource,5,2
+T5_FIBER_LEVEL3@3,Fibra T5.3,resource,5,3
+T6_FIBER,Fibra T6.0,resource,6,0
+T6_FIBER_LEVEL1@1,Fibra T6.1,resource,6,1
+T6_FIBER_LEVEL2@2,Fibra T6.2,resource,6,2
+T6_FIBER_LEVEL3@3,Fibra T6.3,resource,6,3
+T7_FIBER,Fibra T7.0,resource,7,0
+T7_FIBER_LEVEL1@1,Fibra T7.1,resource,7,1
+T7_FIBER_LEVEL2@2,Fibra T7.2,resource,7,2
+T7_FIBER_LEVEL3@3,Fibra T7.3,resource,7,3
+T8_FIBER,Fibra T8.0,resource,8,0
+T8_FIBER_LEVEL1@1,Fibra T8.1,resource,8,1
+T8_FIBER_LEVEL2@2,Fibra T8.2,resource,8,2
+T8_FIBER_LEVEL3@3,Fibra T8.3,resource,8,3
+T4_HIDE,Couro cru T4.0,resource,4,0
+T4_HIDE_LEVEL1@1,Couro cru T4.1,resource,4,1
+T4_HIDE_LEVEL2@2,Couro cru T4.2,resource,4,2
+T4_HIDE_LEVEL3@3,Couro cru T4.3,resource,4,3
+T5_HIDE,Couro cru T5.0,resource,5,0
+T5_HIDE_LEVEL1@1,Couro cru T5.1,resource,5,1
+T5_HIDE_LEVEL2@2,Couro cru T5.2,resource,5,2
+T5_HIDE_LEVEL3@3,Couro cru T5.3,resource,5,3
+T6_HIDE,Couro cru T6.0,resource,6,0
+T6_HIDE_LEVEL1@1,Couro cru T6.1,resource,6,1
+T6_HIDE_LEVEL2@2,Couro cru T6.2,resource,6,2
+T6_HIDE_LEVEL3@3,Couro cru T6.3,resource,6,3
+T7_HIDE,Couro cru T7.0,resource,7,0
+T7_HIDE_LEVEL1@1,Couro cru T7.1,resource,7,1
+T7_HIDE_LEVEL2@2,Couro cru T7.2,resource,7,2
+T7_HIDE_LEVEL3@3,Couro cru T7.3,resource,7,3
+T8_HIDE,Couro cru T8.0,resource,8,0
+T8_HIDE_LEVEL1@1,Couro cru T8.1,resource,8,1
+T8_HIDE_LEVEL2@2,Couro cru T8.2,resource,8,2
+T8_HIDE_LEVEL3@3,Couro cru T8.3,resource,8,3
+T4_ROCK,Pedra T4.0,resource,4,0
+T4_ROCK_LEVEL1@1,Pedra T4.1,resource,4,1
+T4_ROCK_LEVEL2@2,Pedra T4.2,resource,4,2
+T4_ROCK_LEVEL3@3,Pedra T4.3,resource,4,3
+T5_ROCK,Pedra T5.0,resource,5,0
+T5_ROCK_LEVEL1@1,Pedra T5.1,resource,5,1
+T5_ROCK_LEVEL2@2,Pedra T5.2,resource,5,2
+T5_ROCK_LEVEL3@3,Pedra T5.3,resource,5,3
+T6_ROCK,Pedra T6.0,resource,6,0
+T6_ROCK_LEVEL1@1,Pedra T6.1,resource,6,1
+T6_ROCK_LEVEL2@2,Pedra T6.2,resource,6,2
+T6_ROCK_LEVEL3@3,Pedra T6.3,resource,6,3
+T7_ROCK,Pedra T7.0,resource,7,0
+T7_ROCK_LEVEL1@1,Pedra T7.1,resource,7,1
+T7_ROCK_LEVEL2@2,Pedra T7.2,resource,7,2
+T7_ROCK_LEVEL3@3,Pedra T7.3,resource,7,3
+T8_ROCK,Pedra T8.0,resource,8,0
+T8_ROCK_LEVEL1@1,Pedra T8.1,resource,8,1
+T8_ROCK_LEVEL2@2,Pedra T8.2,resource,8,2
+T8_ROCK_LEVEL3@3,Pedra T8.3,resource,8,3
+T4_METALBAR,Barra de metal T4.0,refined,4,0
+T4_METALBAR@1,Barra de metal T4.1,refined,4,1
+T4_METALBAR@2,Barra de metal T4.2,refined,4,2
+T4_METALBAR@3,Barra de metal T4.3,refined,4,3
+T5_METALBAR,Barra de metal T5.0,refined,5,0
+T5_METALBAR@1,Barra de metal T5.1,refined,5,1
+T5_METALBAR@2,Barra de metal T5.2,refined,5,2
+T5_METALBAR@3,Barra de metal T5.3,refined,5,3
+T6_METALBAR,Barra de metal T6.0,refined,6,0
+T6_METALBAR@1,Barra de metal T6.1,refined,6,1
+T6_METALBAR@2,Barra de metal T6.2,refined,6,2
+T6_METALBAR@3,Barra de metal T6.3,refined,6,3
+T7_METALBAR,Barra de metal T7.0,refined,7,0
+T7_METALBAR@1,Barra de metal T7.1,refined,7,1
+T7_METALBAR@2,Barra de metal T7.2,refined,7,2
+T7_METALBAR@3,Barra de metal T7.3,refined,7,3
+T8_METALBAR,Barra de metal T8.0,refined,8,0
+T8_METALBAR@1,Barra de metal T8.1,refined,8,1
+T8_METALBAR@2,Barra de metal T8.2,refined,8,2
+T8_METALBAR@3,Barra de metal T8.3,refined,8,3
+T4_PLANKS,Tábuas T4.0,refined,4,0
+T4_PLANKS@1,Tábuas T4.1,refined,4,1
+T4_PLANKS@2,Tábuas T4.2,refined,4,2
+T4_PLANKS@3,Tábuas T4.3,refined,4,3
+T5_PLANKS,Tábuas T5.0,refined,5,0
+T5_PLANKS@1,Tábuas T5.1,refined,5,1
+T5_PLANKS@2,Tábuas T5.2,refined,5,2
+T5_PLANKS@3,Tábuas T5.3,refined,5,3
+T6_PLANKS,Tábuas T6.0,refined,6,0
+T6_PLANKS@1,Tábuas T6.1,refined,6,1
+T6_PLANKS@2,Tábuas T6.2,refined,6,2
+T6_PLANKS@3,Tábuas T6.3,refined,6,3
+T7_PLANKS,Tábuas T7.0,refined,7,0
+T7_PLANKS@1,Tábuas T7.1,refined,7,1
+T7_PLANKS@2,Tábuas T7.2,refined,7,2
+T7_PLANKS@3,Tábuas T7.3,refined,7,3
+T8_PLANKS,Tábuas T8.0,refined,8,0
+T8_PLANKS@1,Tábuas T8.1,refined,8,1
+T8_PLANKS@2,Tábuas T8.2,refined,8,2
+T8_PLANKS@3,Tábuas T8.3,refined,8,3
+T4_CLOTH,Tecido T4.0,refined,4,0
+T4_CLOTH@1,Tecido T4.1,refined,4,1
+T4_CLOTH@2,Tecido T4.2,refined,4,2
+T4_CLOTH@3,Tecido T4.3,refined,4,3
+T5_CLOTH,Tecido T5.0,refined,5,0
+T5_CLOTH@1,Tecido T5.1,refined,5,1
+T5_CLOTH@2,Tecido T5.2,refined,5,2
+T5_CLOTH@3,Tecido T5.3,refined,5,3
+T6_CLOTH,Tecido T6.0,refined,6,0
+T6_CLOTH@1,Tecido T6.1,refined,6,1
+T6_CLOTH@2,Tecido T6.2,refined,6,2
+T6_CLOTH@3,Tecido T6.3,refined,6,3
+T7_CLOTH,Tecido T7.0,refined,7,0
+T7_CLOTH@1,Tecido T7.1,refined,7,1
+T7_CLOTH@2,Tecido T7.2,refined,7,2
+T7_CLOTH@3,Tecido T7.3,refined,7,3
+T8_CLOTH,Tecido T8.0,refined,8,0
+T8_CLOTH@1,Tecido T8.1,refined,8,1
+T8_CLOTH@2,Tecido T8.2,refined,8,2
+T8_CLOTH@3,Tecido T8.3,refined,8,3
+T4_LEATHER,Couro curtido T4.0,refined,4,0
+T4_LEATHER@1,Couro curtido T4.1,refined,4,1
+T4_LEATHER@2,Couro curtido T4.2,refined,4,2
+T4_LEATHER@3,Couro curtido T4.3,refined,4,3
+T5_LEATHER,Couro curtido T5.0,refined,5,0
+T5_LEATHER@1,Couro curtido T5.1,refined,5,1
+T5_LEATHER@2,Couro curtido T5.2,refined,5,2
+T5_LEATHER@3,Couro curtido T5.3,refined,5,3
+T6_LEATHER,Couro curtido T6.0,refined,6,0
+T6_LEATHER@1,Couro curtido T6.1,refined,6,1
+T6_LEATHER@2,Couro curtido T6.2,refined,6,2
+T6_LEATHER@3,Couro curtido T6.3,refined,6,3
+T7_LEATHER,Couro curtido T7.0,refined,7,0
+T7_LEATHER@1,Couro curtido T7.1,refined,7,1
+T7_LEATHER@2,Couro curtido T7.2,refined,7,2
+T7_LEATHER@3,Couro curtido T7.3,refined,7,3
+T8_LEATHER,Couro curtido T8.0,refined,8,0
+T8_LEATHER@1,Couro curtido T8.1,refined,8,1
+T8_LEATHER@2,Couro curtido T8.2,refined,8,2
+T8_LEATHER@3,Couro curtido T8.3,refined,8,3
+T4_STONEBLOCK,Bloco de pedra T4.0,refined,4,0
+T4_STONEBLOCK@1,Bloco de pedra T4.1,refined,4,1
+T4_STONEBLOCK@2,Bloco de pedra T4.2,refined,4,2
+T4_STONEBLOCK@3,Bloco de pedra T4.3,refined,4,3
+T5_STONEBLOCK,Bloco de pedra T5.0,refined,5,0
+T5_STONEBLOCK@1,Bloco de pedra T5.1,refined,5,1
+T5_STONEBLOCK@2,Bloco de pedra T5.2,refined,5,2
+T5_STONEBLOCK@3,Bloco de pedra T5.3,refined,5,3
+T6_STONEBLOCK,Bloco de pedra T6.0,refined,6,0
+T6_STONEBLOCK@1,Bloco de pedra T6.1,refined,6,1
+T6_STONEBLOCK@2,Bloco de pedra T6.2,refined,6,2
+T6_STONEBLOCK@3,Bloco de pedra T6.3,refined,6,3
+T7_STONEBLOCK,Bloco de pedra T7.0,refined,7,0
+T7_STONEBLOCK@1,Bloco de pedra T7.1,refined,7,1
+T7_STONEBLOCK@2,Bloco de pedra T7.2,refined,7,2
+T7_STONEBLOCK@3,Bloco de pedra T7.3,refined,7,3
+T8_STONEBLOCK,Bloco de pedra T8.0,refined,8,0
+T8_STONEBLOCK@1,Bloco de pedra T8.1,refined,8,1
+T8_STONEBLOCK@2,Bloco de pedra T8.2,refined,8,2
+T8_STONEBLOCK@3,Bloco de pedra T8.3,refined,8,3
+T4_BAG,Bolsa T4.0,bag,4,0
+T4_BAG@1,Bolsa T4.1,bag,4,1
+T4_BAG@2,Bolsa T4.2,bag,4,2
+T4_BAG@3,Bolsa T4.3,bag,4,3
+T5_BAG,Bolsa T5.0,bag,5,0
+T5_BAG@1,Bolsa T5.1,bag,5,1
+T5_BAG@2,Bolsa T5.2,bag,5,2
+T5_BAG@3,Bolsa T5.3,bag,5,3
+T6_BAG,Bolsa T6.0,bag,6,0
+T6_BAG@1,Bolsa T6.1,bag,6,1
+T6_BAG@2,Bolsa T6.2,bag,6,2
+T6_BAG@3,Bolsa T6.3,bag,6,3
+T7_BAG,Bolsa T7.0,bag,7,0
+T7_BAG@1,Bolsa T7.1,bag,7,1
+T7_BAG@2,Bolsa T7.2,bag,7,2
+T7_BAG@3,Bolsa T7.3,bag,7,3
+T8_BAG,Bolsa T8.0,bag,8,0
+T8_BAG@1,Bolsa T8.1,bag,8,1
+T8_BAG@2,Bolsa T8.2,bag,8,2
+T8_BAG@3,Bolsa T8.3,bag,8,3

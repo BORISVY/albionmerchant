@@ -1,0 +1,10 @@
+import { useState } from 'react';
+import { createFileRoute } from '@tanstack/react-router';
+import { AppLayout } from '@/components/app-layout';
+import { Field } from '@/features/forms';
+import { ItemSelect, CitySelect, QualitySelect, EmptyState } from '@/components/shared';
+import { useMarket, usePriceHistory } from '@/lib/queries';
+import { formatSilver } from '@/lib/albion';
+import { pageHead } from '@/lib/meta';
+export const Route=createFileRoute('/historico')({head:()=>pageHead('Histórico','Registros reais de preços por item, cidade e qualidade.'),component:History});
+function History(){const{data:{items,cities}}=useMarket();const[item,setItem]=useState<number>();const[city,setCity]=useState<number|'all'>(cities[0]?.id??'all');const[quality,setQuality]=useState<number|'all'>(1);const h=usePriceHistory(item,typeof city==='number'?city:undefined,typeof quality==='number'?quality:undefined);return <AppLayout title="Histórico" subtitle="Registros de cotações · gráficos e alertas na Fase 2"><div className="grid gap-4 sm:grid-cols-3"><Field label="Item"><ItemSelect items={items} value={item} onChange={setItem} /></Field><Field label="Cidade"><CitySelect cities={cities} value={city} onChange={setCity} /></Field><Field label="Qualidade"><QualitySelect value={quality} onChange={setQuality} /></Field></div>{h.isFetching?<p className="loading">Carregando registros…</p>:h.isError?<p role="alert" className="text-loss">Não foi possível carregar o histórico.</p>:h.data?.length?<div className="table-wrap"><table><thead><tr><th>DATA E HORA</th><th>VENDA</th><th>COMPRA</th><th>VOLUME</th></tr></thead><tbody>{[...h.data].reverse().map(r=><tr key={r.id}><td>{new Date(r.ts).toLocaleString('pt-BR')}</td><td className="num text-primary">{formatSilver(r.sell_price)}</td><td className="num">{formatSilver(r.buy_price)}</td><td className="num">{formatSilver(r.volume)}</td></tr>)}</tbody></table></div>:<EmptyState title={item?'Sem histórico para esta seleção':'Selecione um item'} description="Cada cotação manual salva acrescenta um registro real ao histórico." />}</AppLayout>;}

@@ -1,0 +1,13 @@
+import { useState } from 'react';
+import { createFileRoute } from '@tanstack/react-router';
+import { Plus } from 'lucide-react';
+import { AppLayout } from '@/components/app-layout';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { ItemIcon, CitySelect, QualitySelect, EmptyState } from '@/components/shared';
+import { PriceForm } from '@/features/forms';
+import { useMarket } from '@/lib/queries';
+import { formatSilver, timeAgo, QUALITIES } from '@/lib/albion';
+import { pageHead } from '@/lib/meta';
+export const Route=createFileRoute('/precos')({head:()=>pageHead('Preços','Cotações de compra e venda por cidade e qualidade.'),component:Prices});
+function Prices(){const{data:{prices,items,cities}}=useMarket();const[open,setOpen]=useState(false);const[q,setQ]=useState('');const[city,setCity]=useState<number|'all'>('all');const[quality,setQuality]=useState<number|'all'>('all');const list=prices.filter(p=>(city==='all'||p.city_id===city)&&(quality==='all'||p.quality===quality)&&(items.find(i=>i.id===p.item_id)?.name_pt.toLowerCase().includes(q.toLowerCase())));return <AppLayout title="Preços" subtitle="Cotações reais, cidade por cidade" actions={<Button onClick={()=>setOpen(true)}><Plus />Registrar preço</Button>}><div className="grid gap-3 sm:grid-cols-3"><Input placeholder="Buscar item…" value={q} onChange={e=>setQ(e.target.value)} /><CitySelect cities={cities} value={city} onChange={setCity} allowAll /><QualitySelect value={quality} onChange={setQuality} allowAll /></div>{list.length?<div className="table-wrap"><table><thead><tr><th>ITEM</th><th>CIDADE</th><th>QUALIDADE</th><th>VENDA (ASK)</th><th>COMPRA (BID)</th><th>VOLUME</th><th>ATUALIZAÇÃO</th></tr></thead><tbody>{list.map(p=><tr key={p.id}><td><div className="flex items-center gap-2"><ItemIcon uniqueName={items.find(i=>i.id===p.item_id)?.unique_name??''} size={40} />{items.find(i=>i.id===p.item_id)?.name_pt}</div></td><td>{cities.find(c=>c.id===p.city_id)?.name_pt}</td><td>{QUALITIES[p.quality]}</td><td className="num text-primary">{formatSilver(p.sell_price)}</td><td className="num">{formatSilver(p.buy_price)}</td><td className="num">{formatSilver(p.volume)}</td><td title={new Date(p.updated_at).toLocaleString('pt-BR')}>{timeAgo(p.updated_at)}<div className="text-[10px] text-muted-foreground">{p.source==='manual'?'Cadastro manual':'API da comunidade'}</div></td></tr>)}</tbody></table></div>:<EmptyState title="Nenhuma cotação registrada" description="Os preços ficam vazios até o primeiro cadastro manual." action={<Button onClick={()=>setOpen(true)}>Registrar preço</Button>} />}{open&&<PriceForm open close={()=>setOpen(false)} />}</AppLayout>;}

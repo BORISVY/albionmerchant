@@ -271,6 +271,22 @@ export type Database = {
           },
         ]
       }
+      qualities: {
+        Row: {
+          id: number
+          name_pt: string
+        }
+        ComputedFields: never
+        Insert: {
+          id: number
+          name_pt: string
+        }
+        Update: {
+          id?: number
+          name_pt?: string
+        }
+        Relationships: []
+      }
       settings: {
         Row: {
           api_sync_enabled: boolean
