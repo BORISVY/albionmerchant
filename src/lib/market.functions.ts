@@ -147,6 +147,7 @@ type SyncPricesResult = {
   done: boolean;
   rateLimited: boolean;
   retryAfterSeconds: number;
+  degraded: boolean;
 };
 
 function aodpDate(value: string | null | undefined) {
@@ -181,14 +182,14 @@ export const syncPricesBatch = createServerFn({ method: 'POST' })
     if (countResult.error) throw new Error('Não foi possível contar os itens do catálogo.');
     const total = countResult.count ?? 0;
     if (total === 0 || offset >= total) {
-      return { processed: 0, total, quoted: 0, saved: 0, nextOffset: offset, done: true, rateLimited: false, retryAfterSeconds: 0 };
+      return { processed: 0, total, quoted: 0, saved: 0, nextOffset: offset, done: true, rateLimited: false, retryAfterSeconds: 0, degraded: false };
     }
 
     const itemsResult = await client.from('items').select('id, unique_name').order('id').range(offset, Math.min(total - 1, offset + limit - 1));
     if (itemsResult.error) throw new Error('Não foi possível ler o catálogo.');
     const items = itemsResult.data;
     if (!items.length) {
-      return { processed: 0, total, quoted: 0, saved: 0, nextOffset: offset, done: true, rateLimited: false, retryAfterSeconds: 0 };
+      return { processed: 0, total, quoted: 0, saved: 0, nextOffset: offset, done: true, rateLimited: false, retryAfterSeconds: 0, degraded: false };
     }
 
     const cityResult = await client.from('cities').select('id, code');
@@ -222,6 +223,7 @@ export const syncPricesBatch = createServerFn({ method: 'POST' })
         done: false,
         rateLimited: true,
         retryAfterSeconds: Number.isFinite(retryAfter) && retryAfter > 0 ? Math.min(300, retryAfter) : 60,
+        degraded: false,
       };
     }
     if (!response.ok) throw new Error(`A API do Albion respondeu com erro ${response.status}. Tente novamente em instantes.`);
@@ -261,13 +263,23 @@ export const syncPricesBatch = createServerFn({ method: 'POST' })
 
     const rows = [...quoteByKey.values()];
     let saved = 0;
+    let degraded = false;
+    let includeSourceDate = true;
+
     for (let index = 0; index < rows.length; index += 500) {
-      const { error } = await client.from('prices').upsert(rows.slice(index, index + 500), { onConflict: 'item_id,city_id,quality' });
-      if (error) {
-        if (error.code === '42703') throw new Error('O banco ainda não foi atualizado. Aplique a migration do catálogo no Supabase e tente novamente.');
-        throw new Error(`Falha ao salvar os preços: ${error.message}`);
+      let chunk = rows.slice(index, index + 500);
+      if (!includeSourceDate) {
+        chunk = chunk.map(({ source_updated_at: _sourceUpdatedAt, ...rest }) => rest);
       }
-      saved += Math.min(500, rows.length - index);
+      let { error } = await client.from('prices').upsert(chunk, { onConflict: 'item_id,city_id,quality' });
+      if (error?.code === '42703' && includeSourceDate) {
+        includeSourceDate = false;
+        degraded = true;
+        chunk = chunk.map(({ source_updated_at: _sourceUpdatedAt, ...rest }) => rest);
+        ({ error } = await client.from('prices').upsert(chunk, { onConflict: 'item_id,city_id,quality' }));
+      }
+      if (error) throw new Error(`Falha ao salvar os preços: ${error.message}`);
+      saved += chunk.length;
     }
 
     const nextOffset = offset + usableItems.length;
@@ -280,6 +292,7 @@ export const syncPricesBatch = createServerFn({ method: 'POST' })
       done: nextOffset >= total,
       rateLimited: false,
       retryAfterSeconds: 0,
+      degraded,
     };
   });
 

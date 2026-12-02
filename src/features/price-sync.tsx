@@ -41,7 +41,9 @@ export function PriceSyncButton() {
       if (settings?.api_sync_enabled === false) await saveSettings.mutateAsync({ api_sync_enabled: true });
       const result = await sync.mutateAsync({ qualities, onProgress: setProgress });
       setFinished(true);
-      toast.success(`${result.quoted} cotações encontradas e ${result.saved} salvas pela API.`);
+      toast.success(result.degraded
+        ? `${result.quoted} cotações encontradas e ${result.saved} salvas. Aplique a migration para guardar a data original da cotação.`
+        : `${result.quoted} cotações encontradas e ${result.saved} salvas pela API.`);
     } catch (error) {
       setFinished(true);
       toast.error(error instanceof Error ? error.message : "Não foi possível sincronizar os preços.");

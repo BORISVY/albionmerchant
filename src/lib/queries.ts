@@ -112,6 +112,7 @@ export function useSyncPrices() {
       let saved = 0;
       let requests = 0;
       let rateLimitRetries = 0;
+      let degraded = false;
 
       for (;;) {
         const result = await syncPricesBatch({ data: { offset, limit: 150, ...(qualities ? { qualities } : {}) } });
@@ -127,6 +128,7 @@ export function useSyncPrices() {
         total = result.total;
         quoted += result.quoted;
         saved += result.saved;
+        degraded = degraded || result.degraded;
         offset = result.nextOffset;
         onProgress?.({ processed: offset, total, quoted, saved, requests });
 
@@ -135,7 +137,7 @@ export function useSyncPrices() {
         await wait(1100);
       }
 
-      return { total, quoted, saved, requests };
+      return { total, quoted, saved, requests, degraded };
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["market"] });
