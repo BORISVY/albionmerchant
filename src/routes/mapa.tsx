@@ -15,6 +15,16 @@ interface MapStats {
   roads: number;
   mists: number;
 }
+
+interface SavedRoute {
+  id: string;
+  name: string;
+  points: [number, number][];
+  color: string;
+  createdAt: Date;
+  createdBy: string;
+  zoneIds: string[];
+}
 import {
   Filter,
   Loader2,
@@ -40,6 +50,18 @@ import {
   ChevronLeft,
   ChevronRight,
   Swords,
+  Bell,
+  BellOff,
+  Clock,
+  Map,
+  Edit,
+  Save,
+  Trash2,
+  Layers as LayersIcon,
+  GitBranch,
+  AlertTriangle,
+  Check,
+  X,
 } from "lucide-react";
 import { AppLayout } from "@/components/app-layout";
 import { Button } from "@/components/ui/button";
@@ -87,6 +109,20 @@ function Mapa() {
   const [showCities, setShowCities] = useState(true);
   const [showConnections, setShowConnections] = useState(false);
   const [autoRefresh, setAutoRefresh] = useState(true);
+  const [showClustering, setShowClustering] = useState(true);
+  const [enableNotifications, setEnableNotifications] = useState(false);
+
+  // Filtro de tempo para eventos
+  const [timeFilter, setTimeFilter] = useState<"5m" | "1h" | "24h" | "all">("all");
+
+  // Notificações - zonas vigiadas
+  const [watchedZones, setWatchedZones] = useState<Set<string>>(new Set());
+  const [notificationPermission, setNotificationPermission] = useState<NotificationPermission>("default");
+
+  // Rotas de gathering (desenho no mapa)
+  const [drawingRoute, setDrawingRoute] = useState(false);
+  const [routePoints, setRoutePoints] = useState<[number, number][]>([]);
+  const [savedRoutes, setSavedRoutes] = useState<SavedRoute[]>([]);
 
   // Dados em tempo real
   const [events, setEvents] = useState<MapEvent[]>([]);
@@ -97,7 +133,7 @@ function Mapa() {
 
   // UI
   const [sidebarOpen, setSidebarOpen] = useState(true);
-  const [activeTab, setActiveTab] = useState<"events" | "battles" | "zones">("events");
+  const [activeTab, setActiveTab] = useState<"events" | "battles" | "zones" | "routes">("events");
 
   // Zonas filtradas para busca
   const filteredZones = useMemo(() => {
@@ -137,15 +173,29 @@ function Mapa() {
   const loadEvents = useCallback(async () => {
     setLoadingEvents(true);
     try {
-      const data = await fetchRecentEvents(100);
-      setEvents(data);
+      const data = await fetchRecentEvents(200); // Buscar mais para filtrar
+      let filtered = data;
+      
+      // Filtrar por tempo
+      if (timeFilter !== "all") {
+        const now = Date.now();
+        const cutoff = timeFilter === "5m" ? 5 * 60 * 1000 : timeFilter === "1h" ? 60 * 60 * 1000 : 24 * 60 * 60 * 1000;
+        filtered = data.filter(e => now - e.timestamp.getTime() < cutoff);
+      }
+      
+      setEvents(filtered);
       setLastUpdate(new Date());
+      
+      // Verificar notificações para zonas vigiadas
+      if (enableNotifications && notificationPermission === "granted" && watchedZones.size > 0) {
+        checkNotifications(filtered);
+      }
     } catch (error) {
       toast.error("Falha ao carregar eventos");
     } finally {
       setLoadingEvents(false);
     }
-  }, []);
+  }, [timeFilter, enableNotifications, watchedZones, notificationPermission]);
 
   // Carregar batalhas
   const loadBattles = useCallback(async () => {
@@ -173,6 +223,34 @@ function Mapa() {
     loadBattles();
   }, [loadBattles]);
 
+  // Verificar permissão de notificação ao montar
+  useEffect(() => {
+    if ("Notification" in window) {
+      setNotificationPermission(Notification.permission);
+    }
+  }, []);
+
+  // Salvar rotas no localStorage
+  useEffect(() => {
+    try {
+      localStorage.setItem("albion-saved-routes", JSON.stringify(savedRoutes));
+    } catch {}
+  }, [savedRoutes]);
+
+  // Carregar rotas salvas do localStorage
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem("albion-saved-routes");
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        setSavedRoutes(parsed.map((r: any) => ({
+          ...r,
+          createdAt: new Date(r.createdAt),
+        })));
+      }
+    } catch {}
+  }, []);
+
   // Centralizar em zona selecionada
   const handleZoneClick = useCallback((zone: Zone) => {
     setSelectedZone(zone);
@@ -197,6 +275,111 @@ function Mapa() {
     // Batalhas não têm coordenadas exatas, mostrar no centro do mapa
     setMapCenter([0, 0]);
     setMapZoom(5);
+  }, []);
+
+  // Solicitar permissão de notificação
+  const requestNotificationPermission = useCallback(async () => {
+    if (!("Notification" in window)) {
+      toast.error("Seu navegador não suporta notificações");
+      return;
+    }
+    const permission = await Notification.requestPermission();
+    setNotificationPermission(permission);
+    if (permission === "granted") {
+      toast.success("Notificações ativadas!");
+    } else {
+      toast.error("Permissão de notificação negada");
+    }
+  }, []);
+
+  // Verificar notificações para zonas vigiadas
+  const checkNotifications = useCallback((newEvents: MapEvent[]) => {
+    for (const event of newEvents) {
+      if (event.zoneId && watchedZones.has(event.zoneId)) {
+        const zone = ZONES.find(z => z.id === event.zoneId);
+        new Notification(`⚔️ Combate em ${zone?.namePt || event.zoneId}`, {
+          body: `${event.killer.name} matou ${event.victim.name} (${formatSilver(event.fame)} fama)`,
+          icon: "/favicon.ico",
+          tag: `event-${event.id}`,
+        });
+      }
+    }
+  }, [watchedZones]);
+
+  // Toggle zona vigiada
+  const toggleWatchedZone = useCallback((zoneId: string) => {
+    setWatchedZones(prev => {
+      const next = new Set(prev);
+      if (next.has(zoneId)) {
+        next.delete(zoneId);
+        toast.info("Zona removida da vigilância");
+      } else {
+        next.add(zoneId);
+        toast.success("Zona adicionada à vigilância");
+      }
+      return next;
+    });
+  }, []);
+
+  // Rotas de gathering
+  const handleMapClick = useCallback((lat: number, lng: number) => {
+    if (drawingRoute) {
+      setRoutePoints(prev => [...prev, [lat, lng]]);
+    }
+  }, [drawingRoute]);
+
+  const startDrawingRoute = useCallback(() => {
+    setDrawingRoute(true);
+    setRoutePoints([]);
+    toast.info("Clique no mapa para adicionar pontos da rota. Clique em 'Salvar' quando terminar.");
+  }, []);
+
+  const cancelDrawingRoute = useCallback(() => {
+    setDrawingRoute(false);
+    setRoutePoints([]);
+    toast.info("Desenho de rota cancelado");
+  }, []);
+
+  const saveRoute = useCallback(async () => {
+    if (routePoints.length < 2) {
+      toast.error("Adicione pelo menos 2 pontos para salvar a rota");
+      return;
+    }
+    
+    const actor = (await import("@/lib/actor")).readActor() || "Anônimo";
+    const zoneIds = routePoints.map(([lat, lng]) => {
+      // Encontrar zona mais próxima
+      let closest: Zone | null = null;
+      let minDist = Infinity;
+      for (const zone of ZONES) {
+        const dist = Math.hypot(zone.y - lat, zone.x - lng);
+        if (dist < minDist) {
+          minDist = dist;
+          closest = zone;
+        }
+      }
+      return closest?.id || "";
+    }).filter(Boolean);
+
+    const newRoute: SavedRoute = {
+      id: crypto.randomUUID(),
+      name: `Rota ${new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}`,
+      points: routePoints,
+      color: `hsl(${Math.random() * 360}, 70%, 50%)`,
+      createdAt: new Date(),
+      createdBy: actor,
+      zoneIds,
+    };
+
+    setSavedRoutes(prev => [...prev, newRoute]);
+    setDrawingRoute(false);
+    setRoutePoints([]);
+    toast.success("Rota salva com sucesso!");
+  }, [routePoints]);
+
+  const deleteRoute = useCallback((routeId: string) => {
+    setSavedRoutes(prev => prev.filter(r => r.id !== routeId));
+    toast.info("Rota excluída");
   }, []);
 
   // Limpar filtros
@@ -365,6 +548,128 @@ function Mapa() {
                       checked={autoRefresh}
                       onChange={setAutoRefresh}
                     />
+                    <ToggleOption
+                      label="Agrupar eventos (clustering)"
+                      checked={showClustering}
+                      onChange={setShowClustering}
+                    />
+                  </div>
+                </div>
+
+                <Separator />
+
+                {/* Filtro de tempo */}
+                <div className="space-y-3">
+                  <Label className="flex items-center gap-1 text-sm font-medium">
+                    <Clock className="h-3.5 w-3.5" />
+                    Filtro de Tempo
+                  </Label>
+                  <Select value={timeFilter} onValueChange={(v) => setTimeFilter(v as "5m" | "1h" | "24h" | "all")}>
+                    <SelectTrigger className="text-sm">
+                      <SelectValue placeholder="Período" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">Todo o histórico</SelectItem>
+                      <SelectItem value="24h">Últimas 24h</SelectItem>
+                      <SelectItem value="1h">Última 1h</SelectItem>
+                      <SelectItem value="5m">Últimos 5min</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <Separator />
+
+                {/* Notificações */}
+                <div className="space-y-3">
+                  <Label className="flex items-center gap-1 text-sm font-medium">
+                    <Bell className="h-3.5 w-3.5" />
+                    Notificações de Combate
+                  </Label>
+                  <div className="space-y-2">
+                    <ToggleOption
+                      label="Ativar notificações"
+                      checked={enableNotifications}
+                      onChange={(v) => {
+                        if (v && notificationPermission !== "granted") {
+                          requestNotificationPermission();
+                        }
+                        setEnableNotifications(v);
+                      }}
+                    />
+                    {notificationPermission !== "granted" && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="w-full"
+                        onClick={requestNotificationPermission}
+                      >
+                        <Bell className="h-3.5 w-3.5 mr-1" />
+                        Permitir notificações
+                      </Button>
+                    )}
+                    <p className="text-xs text-muted-foreground">
+                      Receba alertas quando houver combates nas zonas vigiadas
+                    </p>
+                  </div>
+                </div>
+
+                <Separator />
+
+                {/* Rotas de Gathering */}
+                <div className="space-y-3">
+                  <Label className="flex items-center gap-1 text-sm font-medium">
+                    <Map className="h-3.5 w-3.5" />
+                    Rotas de Gathering
+                  </Label>
+                  <div className="space-y-2">
+                    {!drawingRoute ? (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="w-full"
+                        onClick={startDrawingRoute}
+                      >
+                        <GitBranch className="h-3.5 w-3.5 mr-1" />
+                        Desenhar nova rota
+                      </Button>
+                    ) : (
+                      <div className="space-y-2">
+                        <Button variant="outline" size="sm" className="w-full" onClick={saveRoute}>
+                          <Save className="h-3.5 w-3.5 mr-1" />
+                          Salvar rota ({routePoints.length} pts)
+                        </Button>
+                        <Button variant="ghost" size="sm" className="w-full" onClick={cancelDrawingRoute}>
+                          <X className="h-3.5 w-3.5 mr-1" />
+                          Cancelar
+                        </Button>
+                        <p className="text-xs text-muted-foreground text-center">
+                          Clique no mapa para adicionar pontos
+                        </p>
+                      </div>
+                    )}
+                    {savedRoutes.length > 0 && (
+                      <div className="space-y-1 max-h-40 overflow-y-auto">
+                        <p className="text-xs text-muted-foreground">Rotas salvas ({savedRoutes.length})</p>
+                        {savedRoutes.map((route) => (
+                          <button
+                            key={route.id}
+                            onClick={() => {
+                              setRoutePoints(route.points);
+                              setDrawingRoute(true);
+                            }}
+                            className="w-full text-left p-2 rounded border border-border hover:bg-accent transition-colors flex items-center justify-between gap-2"
+                          >
+                            <div className="flex items-center gap-2 min-w-0">
+                              <div className="w-2 h-2 rounded-full" style={{ backgroundColor: route.color }} />
+                              <span className="text-sm truncate">{route.name}</span>
+                            </div>
+                            <Button variant="ghost" size="icon" onClick={(e) => { e.stopPropagation(); deleteRoute(route.id); }}>
+                              <Trash2 className="h-3 w-3 text-red-400" />
+                            </Button>
+                          </button>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 </div>
 
@@ -386,6 +691,8 @@ function Mapa() {
                           zone={zone}
                           selected={selectedZone?.id === zone.id}
                           onClick={() => handleZoneClick(zone)}
+                          isWatched={watchedZones.has(zone.id)}
+                          onToggleWatch={toggleWatchedZone}
                         />
                       ))}
                       {filteredZones.length > 50 && (
@@ -416,6 +723,12 @@ function Mapa() {
             filterType={filterType}
             filterRegion={filterRegion}
             filterTier={filterTier}
+            showClustering={showClustering}
+            savedRoutes={savedRoutes}
+            drawingRoute={drawingRoute}
+            routePoints={routePoints}
+            onMapClick={handleMapClick}
+            watchedZones={watchedZones}
             className="h-full w-full rounded-lg border border-border"
           />
 
@@ -514,7 +827,7 @@ function ToggleOption({ label, checked, onChange }: { label: string; checked: bo
   );
 }
 
-function ZoneListItem({ zone, selected, onClick }: { zone: Zone; selected: boolean; onClick: () => void }) {
+function ZoneListItem({ zone, selected, onClick, isWatched, onToggleWatch }: { zone: Zone; selected: boolean; onClick: () => void; isWatched: boolean; onToggleWatch: (zoneId: string) => void }) {
   const typeColors = {
     city: "bg-yellow-500/20 text-yellow-400 border-yellow-500/30",
     rest: "bg-orange-500/20 text-orange-400 border-orange-500/30",
@@ -538,6 +851,15 @@ function ZoneListItem({ zone, selected, onClick }: { zone: Zone; selected: boole
         <Badge variant="outline" className="text-[10px] h-4 px-1.5">
           T{zone.tier}
         </Badge>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="h-5 w-5 p-0 ml-auto"
+          onClick={(e) => { e.stopPropagation(); onToggleWatch(zone.id); }}
+          title={isWatched ? "Remover da vigilância" : "Adicionar à vigilância"}
+        >
+          {isWatched ? <Bell className="h-3.5 w-3.5 text-yellow-400" /> : <BellOff className="h-3.5 w-3.5 text-muted-foreground" />}
+        </Button>
       </div>
       <div className="flex items-center gap-2 text-[10px] text-muted-foreground mt-0.5">
         <span>{zone.biome}</span>

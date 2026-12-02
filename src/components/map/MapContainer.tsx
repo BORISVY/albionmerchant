@@ -1,14 +1,44 @@
 "use client";
 
-import { useEffect, useRef, useState, useMemo } from "react";
+import { useEffect, useRef, useState, useMemo, useCallback } from "react";
 import { MapContainer as LeafletMapContainer, TileLayer, Polygon, CircleMarker, Popup, Tooltip, useMapEvents, LayerGroup, Polyline } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { ZONES, Zone, getZoneById, ZONE_TYPE_COLORS, BIOME_COLORS, getConnectedZones } from "@/data/zones";
 import { MapEvent } from "@/lib/map-api";
 import { formatSilver } from "@/lib/albion";
-import { Swords, Shield, Home, Hammer, Zap, Cloud, Skull, MapPin, Users, Crown } from "lucide-react";
+import { Swords, Shield, Home, Hammer, Zap, Cloud, Skull, MapPin, Users, Crown, Circle, AlertCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
+
+// Simple clustering algorithm
+function clusterEvents(events: (MapEvent & { lat: number; lng: number })[], zoom: number): (MapEvent & { lat: number; lng: number; cluster?: boolean; count?: number })[] {
+  if (zoom >= 8) return events; // No clustering at high zoom
+  
+  const clusters: (MapEvent & { lat: number; lng: number; cluster?: boolean; count?: number })[] = [];
+  const clusterRadius = Math.max(0.1, 1.5 / Math.pow(2, zoom - 4)); // Adjust radius based on zoom
+  
+  for (const event of events) {
+    let foundCluster = false;
+    for (const cluster of clusters) {
+      if (cluster.cluster) {
+        const dist = Math.hypot(cluster.lat - event.lat, cluster.lng - event.lng);
+        if (dist < clusterRadius) {
+          cluster.count = (cluster.count || 1) + 1;
+          // Update cluster position to average
+          cluster.lat = (cluster.lat * (cluster.count - 1) + event.lat) / cluster.count;
+          cluster.lng = (cluster.lng * (cluster.count - 1) + event.lng) / cluster.count;
+          foundCluster = true;
+          break;
+        }
+      }
+    }
+    if (!foundCluster) {
+      clusters.push({ ...event, count: 1 });
+    }
+  }
+  
+  return clusters;
+}
 
 // Corrigir ícones do Leaflet
 delete (L.Icon.Default.prototype as any)._getIconUrl;
@@ -33,6 +63,22 @@ interface MapContainerProps {
   filterType?: Zone["type"] | "all";
   filterRegion?: Zone["region"] | "all";
   filterTier?: number | "all";
+  showClustering?: boolean;
+  savedRoutes?: SavedRoute[];
+  drawingRoute?: boolean;
+  routePoints?: [number, number][];
+  onMapClick?: (lat: number, lng: number) => void;
+  watchedZones?: Set<string>;
+}
+
+interface SavedRoute {
+  id: string;
+  name: string;
+  points: [number, number][];
+  color: string;
+  createdAt: Date;
+  createdBy: string;
+  zoneIds: string[];
 }
 
 export function MapContainer({
@@ -50,6 +96,12 @@ export function MapContainer({
   filterType = "all",
   filterRegion = "all",
   filterTier = "all",
+  showClustering = true,
+  savedRoutes = [],
+  drawingRoute = false,
+  routePoints = [],
+  onMapClick,
+  watchedZones = new Set(),
 }: MapContainerProps) {
   const mapRef = useRef<L.Map | null>(null);
   const [hoveredZone, setHoveredZone] = useState<Zone | null>(null);
@@ -65,18 +117,31 @@ export function MapContainer({
 
   const eventMarkers = useMemo(() => {
     if (!showEvents) return [];
-    return events.map((event) => ({
+    const markers = events.map((event) => ({
       ...event,
       // Usar coordenadas do evento se disponíveis, senão inferir da zona
       lat: event.y || (event.zoneId ? getZoneById(event.zoneId)?.y || 0 : 0),
       lng: event.x || (event.zoneId ? getZoneById(event.zoneId)?.x || 0 : 0),
     }));
-  }, [events, showEvents]);
+    
+    // Apply clustering if enabled
+    if (showClustering) {
+      return clusterEvents(markers, zoom);
+    }
+    return markers;
+  }, [events, showEvents, showClustering, zoom]);
 
   // Handler para capturar a referência do mapa
   const setMapRef = (map: L.Map | null) => {
     mapRef.current = map;
   };
+
+  // Handle map click for route drawing
+  const handleMapClick = useCallback((e: L.LeafletMouseEvent) => {
+    if (drawingRoute && onMapClick) {
+      onMapClick(e.latlng.lat, e.latlng.lng);
+    }
+  }, [drawingRoute, onMapClick]);
 
   return (
     <div className={cn("relative rounded-lg border border-border overflow-hidden", className)} style={{ height }}>
@@ -122,7 +187,17 @@ export function MapContainer({
 
         {/* Eventos em tempo real */}
         {showEvents && eventMarkers.length > 0 && (
-          <EventMarkers events={eventMarkers} />
+          <EventMarkers events={eventMarkers} watchedZones={watchedZones} />
+        )}
+
+        {/* Rotas salvas */}
+        {savedRoutes.length > 0 && (
+          <SavedRoutesLayer routes={savedRoutes} />
+        )}
+
+        {/* Rota sendo desenhada */}
+        {drawingRoute && routePoints.length > 0 && (
+          <DrawingRouteLayer points={routePoints} />
         )}
 
         {/* Controles de zoom personalizados */}
@@ -325,31 +400,132 @@ function CityMarkers({
 }
 
 // Marcadores de eventos
-function EventMarkers({ events }: { events: (MapEvent & { lat: number; lng: number })[] }) {
+function EventMarkers({ events, watchedZones = new Set() }: { events: (MapEvent & { lat: number; lng: number; cluster?: boolean; count?: number })[]; watchedZones?: Set<string> }) {
   return (
     <LayerGroup>
-      {events.map((event) => (
-        <CircleMarker
-          key={event.id}
-          center={[event.lat, event.lng]}
-          radius={8}
+      {events.map((event) => {
+        const isCluster = event.cluster === true;
+        const isWatched = event.zoneId && watchedZones.has(event.zoneId);
+        const count = event.count || 1;
+        
+        if (isCluster) {
+          return (
+            <CircleMarker
+              key={`cluster-${event.id}`}
+              center={[event.lat, event.lng]}
+              radius={Math.min(12 + count * 2, 30)}
+              pathOptions={{
+                color: "#EF4444",
+                weight: 2,
+                opacity: 0.9,
+                fillColor: "#EF4444",
+                fillOpacity: 0.6,
+              }}
+              className="animate-pulse"
+            >
+              <Tooltip direction="top" offset={[0, -10]}>
+                <div className="flex items-center gap-1 px-2 py-1 text-xs">
+                  <AlertCircle className="h-3 w-3 text-red-400" />
+                  <span>{count} combates agrupados</span>
+                  <span className="text-muted-foreground">Zoom para ver detalhes</span>
+                </div>
+              </Tooltip>
+            </CircleMarker>
+          );
+        }
+        
+        return (
+          <CircleMarker
+            key={event.id}
+            center={[event.lat, event.lng]}
+            radius={isWatched ? 10 : 8}
+            pathOptions={{
+              color: isWatched ? "#FBBF24" : "#EF4444",
+              weight: isWatched ? 3 : 2,
+              opacity: 1,
+              fillColor: isWatched ? "#FBBF24" : "#EF4444",
+              fillOpacity: isWatched ? 0.9 : 0.8,
+            }}
+            className="animate-pulse"
+          >
+            <Popup>
+              <EventPopupContent event={event} />
+            </Popup>
+            <Tooltip direction="top" offset={[0, -10]}>
+              <div className="flex items-center gap-1 px-2 py-1 text-xs">
+                <Swords className="h-3 w-3 text-red-400" />
+                <span>{event.killer.name} matou {event.victim.name}</span>
+                <span className="text-muted-foreground">{formatSilver(event.fame)} fama</span>
+                {isWatched && <span className="text-yellow-400">⭐ Vigia</span>}
+              </div>
+            </Tooltip>
+          </CircleMarker>
+        );
+      })}
+    </LayerGroup>
+  );
+}
+
+// Camada de rotas salvas
+function SavedRoutesLayer({ routes }: { routes: SavedRoute[] }) {
+  return (
+    <LayerGroup>
+      {routes.map((route) => (
+        <Polyline
+          key={route.id}
+          positions={route.points.map(([lat, lng]) => [lat, lng])}
           pathOptions={{
-            color: "#EF4444",
-            weight: 2,
-            opacity: 1,
-            fillColor: "#EF4444",
-            fillOpacity: 0.8,
+            color: route.color,
+            weight: 3,
+            opacity: 0.8,
+            dashArray: "10, 5",
           }}
-          className="animate-pulse"
         >
-          <Popup>
-            <EventPopupContent event={event} />
-          </Popup>
           <Tooltip direction="top" offset={[0, -10]}>
             <div className="flex items-center gap-1 px-2 py-1 text-xs">
-              <Swords className="h-3 w-3 text-red-400" />
-              <span>{event.killer.name} matou {event.victim.name}</span>
-              <span className="text-muted-foreground">{formatSilver(event.fame)} fama</span>
+              <div className="w-2 h-2 rounded-full" style={{ backgroundColor: route.color }} />
+              <span>{route.name}</span>
+              <span className="text-muted-foreground">{route.points.length} pts</span>
+            </div>
+          </Tooltip>
+        </Polyline>
+      ))}
+    </LayerGroup>
+  );
+}
+
+// Camada de rota sendo desenhada
+function DrawingRouteLayer({ points }: { points: [number, number][] }) {
+  if (points.length < 2) return null;
+  
+  return (
+    <LayerGroup>
+      <Polyline
+        positions={points.map(([lat, lng]) => [lat, lng])}
+        pathOptions={{
+          color: "#22C55E",
+          weight: 3,
+          opacity: 0.9,
+          dashArray: "5, 5",
+        }}
+      />
+      {points.map(([lat, lng], index) => (
+        <CircleMarker
+          key={`draw-${index}`}
+          center={[lat, lng]}
+          radius={index === 0 ? 8 : index === points.length - 1 ? 8 : 5}
+          pathOptions={{
+            color: index === 0 ? "#22C55E" : index === points.length - 1 ? "#EF4444" : "#22C55E",
+            weight: 2,
+            opacity: 1,
+            fillColor: index === 0 ? "#22C55E" : index === points.length - 1 ? "#EF4444" : "#FFFFFF",
+            fillOpacity: 1,
+          }}
+        >
+          <Tooltip direction="top" offset={[0, -10]}>
+            <div className="flex items-center gap-1 px-2 py-1 text-xs">
+              {index === 0 ? <Circle className="h-3 w-3 text-green-400" /> : index === points.length - 1 ? <AlertCircle className="h-3 w-3 text-red-400" /> : <Circle className="h-3 w-3 text-primary" />}
+              <span>{index === 0 ? "Início" : index === points.length - 1 ? "Fim" : `Ponto ${index + 1}`}</span>
             </div>
           </Tooltip>
         </CircleMarker>
@@ -360,41 +536,82 @@ function EventMarkers({ events }: { events: (MapEvent & { lat: number; lng: numb
 
 // Controle de zoom personalizado
 function ZoomControl() {
-  const { zoomIn, zoomOut, getZoom, getMinZoom, getMaxZoom } = useMapEvents({});
+  const map = useMapEvents({
+    zoomend: () => {},
+  });
+  // useMapEvents returns the map instance when used with an empty event object
+  // But we need to use useMap for direct access
+  // Let's use a different approach - use the map from context
+  
+  // Actually, useMapEvents with empty object returns the map methods
+  // The issue is that getZoom might be called before map is ready
+  // Let's use a safer approach with useMap
+  
+  return (
+    <div className="leaflet-control-zoom leaflet-bar leaflet-control">
+      <ZoomInButton />
+      <ZoomOutButton />
+    </div>
+  );
+}
 
+// Separate components to avoid calling getZoom during render
+function ZoomInButton() {
+  const { zoomIn, getZoom, getMaxZoom } = useMapEvents({});
+  
   const handleZoomIn = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
     e.stopPropagation();
     zoomIn();
   };
 
+  // Safe guard: only disable if map is ready and we can read zoom
+  let disabled = false;
+  try {
+    disabled = getZoom() >= getMaxZoom();
+  } catch {
+    disabled = false;
+  }
+
+  return (
+    <button
+      onClick={handleZoomIn}
+      disabled={disabled}
+      className="leaflet-control-zoom-in"
+      aria-label="Zoom in"
+      title="Aproximar"
+    >
+      <Zap className="h-4 w-4" />
+    </button>
+  );
+}
+
+function ZoomOutButton() {
+  const { zoomOut, getZoom, getMinZoom } = useMapEvents({});
+  
   const handleZoomOut = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
     e.stopPropagation();
     zoomOut();
   };
 
+  let disabled = false;
+  try {
+    disabled = getZoom() <= getMinZoom();
+  } catch {
+    disabled = false;
+  }
+
   return (
-    <div className="leaflet-control-zoom leaflet-bar leaflet-control">
-      <button
-        onClick={handleZoomIn}
-        disabled={getZoom() >= getMaxZoom()}
-        className="leaflet-control-zoom-in"
-        aria-label="Zoom in"
-        title="Aproximar"
-      >
-        <Zap className="h-4 w-4" />
-      </button>
-      <button
-        onClick={handleZoomOut}
-        disabled={getZoom() <= getMinZoom()}
-        className="leaflet-control-zoom-out"
-        aria-label="Zoom out"
-        title="Afastar"
-      >
-        <Zap className="h-4 w-4 rotate-90" />
-      </button>
-    </div>
+    <button
+      onClick={handleZoomOut}
+      disabled={disabled}
+      className="leaflet-control-zoom-out"
+      aria-label="Zoom out"
+      title="Afastar"
+    >
+      <Zap className="h-4 w-4 rotate-90" />
+    </button>
   );
 }
 
