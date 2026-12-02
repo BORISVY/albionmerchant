@@ -732,14 +732,14 @@ function Mapa() {
             className="h-full w-full rounded-lg border border-border"
           />
 
-          {/* Zona selecionada - painel flutuante */}
+          {/* Zona selecionada - painel lateral (não sobrepõe o mapa) */}
           {selectedZone && (
             <SelectedZonePanel zone={selectedZone} onClose={() => setSelectedZone(null)} />
           )}
 
-          {/* Status de atualização */}
-          <div className="fixed bottom-4 right-4 z-10 flex items-center gap-2">
-            <div className="card-ornate px-3 py-1.5 flex items-center gap-2 text-xs">
+          {/* Status de atualização - canto inferior direito, sobre o mapa */}
+          <div className="absolute bottom-4 right-4 z-50 flex items-center gap-2 pointer-events-none">
+            <div className="card-ornate px-3 py-1.5 flex items-center gap-2 text-xs pointer-events-auto">
               <div
                 className="w-2 h-2 rounded-full animate-pulse"
                 style={{ backgroundColor: autoRefresh ? "#22C55E" : "#6B7280" }}
@@ -1096,8 +1096,8 @@ function SelectedZonePanel({ zone, onClose }: { zone: Zone; onClose: () => void 
   const connected = ZONES.filter((z) => zone.connectedZones.includes(z.id));
 
   return (
-    <div className="fixed top-4 right-4 z-20 max-w-sm w-full animate-slide-in-right">
-      <div className="card-ornate p-4 shadow-xl">
+    <div className="absolute bottom-4 right-4 z-50 max-w-sm w-full animate-slide-up">
+      <div className="card-ornate p-4 shadow-xl border border-border">
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-2">
             <div className="w-3 h-3 rounded-full bg-current" style={{ color: getZoneColor(zone.type) }} />
