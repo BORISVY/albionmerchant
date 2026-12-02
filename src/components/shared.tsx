@@ -170,6 +170,22 @@ export function RiskBadge({ level, dangerous }: { level?: string | null; dangero
   );
 }
 
+export function QualityBadge({ quality, className }: { quality: number; className?: string }) {
+  const colors = {
+    1: "bg-gray-500/20 text-gray-300 border-gray-500/30",
+    2: "bg-green-500/20 text-green-300 border-green-500/30",
+    3: "bg-blue-500/20 text-blue-300 border-blue-500/30",
+    4: "bg-purple-500/20 text-purple-300 border-purple-500/30",
+    5: "bg-orange-500/20 text-orange-300 border-orange-500/30",
+  };
+  const cls = colors[quality as keyof typeof colors] ?? "bg-muted text-muted-foreground border-border";
+  return (
+    <span className={cn("inline-flex h-5 w-5 items-center justify-center rounded border text-[10px] font-bold", cls, className)}>
+      {quality}
+    </span>
+  );
+}
+
 export function ProfitText({ value, suffix = "", className }: { value: number | null | undefined; suffix?: string; className?: string }) {
   if (value == null || !Number.isFinite(value)) return <span className="text-muted-foreground">—</span>;
   const cls = value > 0 ? "text-profit" : value < 0 ? "text-loss" : "text-muted-foreground";

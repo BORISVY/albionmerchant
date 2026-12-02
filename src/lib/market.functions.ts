@@ -6,7 +6,7 @@ import { AODP_LOCATIONS, aodpHost, normalizeServer, type AlbionServer, type Remo
 
 type MarketData = { cities: Tables<'cities'>[]; items: Tables<'items'>[]; prices: Tables<'prices'>[]; orders: Tables<'orders'>[]; settings: Tables<'settings'> | null };
 
-function dataClient() {
+export function dataClient() {
   const url = process.env['SUPABASE_URL'];
   const key = process.env['SUPABASE_PUBLISHABLE_KEY'];
   if (!url || !key) throw new Error('O serviço de dados não está disponível.');
