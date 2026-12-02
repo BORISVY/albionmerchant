@@ -60,7 +60,7 @@ function History() {
   const variation = first && latest ? ((latest.avg_price - first.avg_price) / first.avg_price) * 100 : null;
 
   return (
-    <AppLayout title="Histórico" subtitle="Preços médios diários da API pública · últimos 30 dias">
+    <AppLayout title="Histórico" subtitle={`Preços médios diários da API pública · últimos ${days} dias`}>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
         <Field label="Item"><ItemSelect items={items} value={item} onChange={setItem} /></Field>
         <Field label="Cidade"><CitySelect cities={cities} value={city} onChange={setCity} /></Field>
