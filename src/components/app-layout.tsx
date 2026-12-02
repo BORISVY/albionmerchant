@@ -1,6 +1,6 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import {
-  LayoutDashboard, BookOpen, Coins, LineChart, ScrollText, Calculator, Compass, Settings, Shield, Swords, UserRound, Bell,
+  LayoutDashboard, BookOpen, Coins, LineChart, ScrollText, Calculator, Compass, Settings, Shield, Swords, UserRound, Bell, Target,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
@@ -16,6 +16,7 @@ const NAV = [
   { to: "/calculadora", label: "Calculadora", icon: Calculator },
   { to: "/recomendador", label: "Recomendador", icon: Compass },
   { to: "/alertas", label: "Alertas", icon: Bell },
+  { to: "/comparativo", label: "Comparativo", icon: Target },
   { to: "/configuracoes", label: "Configurações", icon: Settings },
 ] as const;
 

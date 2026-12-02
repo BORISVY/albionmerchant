@@ -14,6 +14,7 @@ import { Route as AlertasRouteImport } from './routes/alertas'
 import { Route as BuildsRouteImport } from './routes/builds'
 import { Route as CalculadoraRouteImport } from './routes/calculadora'
 import { Route as CatalogoRouteImport } from './routes/catalogo'
+import { Route as ComparativoRouteImport } from './routes/comparativo'
 import { Route as ConfiguracoesRouteImport } from './routes/configuracoes'
 import { Route as HistoricoRouteImport } from './routes/historico'
 import { Route as PedidosRouteImport } from './routes/pedidos'
@@ -43,6 +44,11 @@ const CalculadoraRoute = CalculadoraRouteImport.update({
 const CatalogoRoute = CatalogoRouteImport.update({
   id: '/catalogo',
   path: '/catalogo',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ComparativoRoute = ComparativoRouteImport.update({
+  id: '/comparativo',
+  path: '/comparativo',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ConfiguracoesRoute = ConfiguracoesRouteImport.update({
@@ -77,6 +83,7 @@ export interface FileRoutesByFullPath {
   '/builds': typeof BuildsRoute
   '/calculadora': typeof CalculadoraRoute
   '/catalogo': typeof CatalogoRoute
+  '/comparativo': typeof ComparativoRoute
   '/configuracoes': typeof ConfiguracoesRoute
   '/historico': typeof HistoricoRoute
   '/pedidos': typeof PedidosRoute
@@ -89,6 +96,7 @@ export interface FileRoutesByTo {
   '/builds': typeof BuildsRoute
   '/calculadora': typeof CalculadoraRoute
   '/catalogo': typeof CatalogoRoute
+  '/comparativo': typeof ComparativoRoute
   '/configuracoes': typeof ConfiguracoesRoute
   '/historico': typeof HistoricoRoute
   '/pedidos': typeof PedidosRoute
@@ -102,6 +110,7 @@ export interface FileRoutesById {
   '/builds': typeof BuildsRoute
   '/calculadora': typeof CalculadoraRoute
   '/catalogo': typeof CatalogoRoute
+  '/comparativo': typeof ComparativoRoute
   '/configuracoes': typeof ConfiguracoesRoute
   '/historico': typeof HistoricoRoute
   '/pedidos': typeof PedidosRoute
@@ -116,6 +125,7 @@ export interface FileRouteTypes {
     | '/builds'
     | '/calculadora'
     | '/catalogo'
+    | '/comparativo'
     | '/configuracoes'
     | '/historico'
     | '/pedidos'
@@ -128,6 +138,7 @@ export interface FileRouteTypes {
     | '/builds'
     | '/calculadora'
     | '/catalogo'
+    | '/comparativo'
     | '/configuracoes'
     | '/historico'
     | '/pedidos'
@@ -140,6 +151,7 @@ export interface FileRouteTypes {
     | '/builds'
     | '/calculadora'
     | '/catalogo'
+    | '/comparativo'
     | '/configuracoes'
     | '/historico'
     | '/pedidos'
@@ -153,6 +165,7 @@ export interface RootRouteChildren {
   BuildsRoute: typeof BuildsRoute
   CalculadoraRoute: typeof CalculadoraRoute
   CatalogoRoute: typeof CatalogoRoute
+  ComparativoRoute: typeof ComparativoRoute
   ConfiguracoesRoute: typeof ConfiguracoesRoute
   HistoricoRoute: typeof HistoricoRoute
   PedidosRoute: typeof PedidosRoute
@@ -195,6 +208,13 @@ declare module '@tanstack/react-router' {
       path: '/catalogo'
       fullPath: '/catalogo'
       preLoaderRoute: typeof CatalogoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/comparativo': {
+      id: '/comparativo'
+      path: '/comparativo'
+      fullPath: '/comparativo'
+      preLoaderRoute: typeof ComparativoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/configuracoes': {
@@ -241,6 +261,7 @@ const rootRouteChildren: RootRouteChildren = {
   BuildsRoute: BuildsRoute,
   CalculadoraRoute: CalculadoraRoute,
   CatalogoRoute: CatalogoRoute,
+  ComparativoRoute: ComparativoRoute,
   ConfiguracoesRoute: ConfiguracoesRoute,
   HistoricoRoute: HistoricoRoute,
   PedidosRoute: PedidosRoute,
