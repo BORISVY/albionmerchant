@@ -16,6 +16,7 @@ import { Route as CalculadoraRouteImport } from './routes/calculadora'
 import { Route as CatalogoRouteImport } from './routes/catalogo'
 import { Route as ComparativoRouteImport } from './routes/comparativo'
 import { Route as ConfiguracoesRouteImport } from './routes/configuracoes'
+import { Route as CraftRouteImport } from './routes/craft'
 import { Route as HistoricoRouteImport } from './routes/historico'
 import { Route as PedidosRouteImport } from './routes/pedidos'
 import { Route as PrecosRouteImport } from './routes/precos'
@@ -56,6 +57,11 @@ const ConfiguracoesRoute = ConfiguracoesRouteImport.update({
   path: '/configuracoes',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CraftRoute = CraftRouteImport.update({
+  id: '/craft',
+  path: '/craft',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const HistoricoRoute = HistoricoRouteImport.update({
   id: '/historico',
   path: '/historico',
@@ -85,6 +91,7 @@ export interface FileRoutesByFullPath {
   '/catalogo': typeof CatalogoRoute
   '/comparativo': typeof ComparativoRoute
   '/configuracoes': typeof ConfiguracoesRoute
+  '/craft': typeof CraftRoute
   '/historico': typeof HistoricoRoute
   '/pedidos': typeof PedidosRoute
   '/precos': typeof PrecosRoute
@@ -98,6 +105,7 @@ export interface FileRoutesByTo {
   '/catalogo': typeof CatalogoRoute
   '/comparativo': typeof ComparativoRoute
   '/configuracoes': typeof ConfiguracoesRoute
+  '/craft': typeof CraftRoute
   '/historico': typeof HistoricoRoute
   '/pedidos': typeof PedidosRoute
   '/precos': typeof PrecosRoute
@@ -112,6 +120,7 @@ export interface FileRoutesById {
   '/catalogo': typeof CatalogoRoute
   '/comparativo': typeof ComparativoRoute
   '/configuracoes': typeof ConfiguracoesRoute
+  '/craft': typeof CraftRoute
   '/historico': typeof HistoricoRoute
   '/pedidos': typeof PedidosRoute
   '/precos': typeof PrecosRoute
@@ -127,6 +136,7 @@ export interface FileRouteTypes {
     | '/catalogo'
     | '/comparativo'
     | '/configuracoes'
+    | '/craft'
     | '/historico'
     | '/pedidos'
     | '/precos'
@@ -140,6 +150,7 @@ export interface FileRouteTypes {
     | '/catalogo'
     | '/comparativo'
     | '/configuracoes'
+    | '/craft'
     | '/historico'
     | '/pedidos'
     | '/precos'
@@ -153,6 +164,7 @@ export interface FileRouteTypes {
     | '/catalogo'
     | '/comparativo'
     | '/configuracoes'
+    | '/craft'
     | '/historico'
     | '/pedidos'
     | '/precos'
@@ -167,6 +179,7 @@ export interface RootRouteChildren {
   CatalogoRoute: typeof CatalogoRoute
   ComparativoRoute: typeof ComparativoRoute
   ConfiguracoesRoute: typeof ConfiguracoesRoute
+  CraftRoute: typeof CraftRoute
   HistoricoRoute: typeof HistoricoRoute
   PedidosRoute: typeof PedidosRoute
   PrecosRoute: typeof PrecosRoute
@@ -224,6 +237,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ConfiguracoesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/craft': {
+      id: '/craft'
+      path: '/craft'
+      fullPath: '/craft'
+      preLoaderRoute: typeof CraftRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/historico': {
       id: '/historico'
       path: '/historico'
@@ -263,6 +283,7 @@ const rootRouteChildren: RootRouteChildren = {
   CatalogoRoute: CatalogoRoute,
   ComparativoRoute: ComparativoRoute,
   ConfiguracoesRoute: ConfiguracoesRoute,
+  CraftRoute: CraftRoute,
   HistoricoRoute: HistoricoRoute,
   PedidosRoute: PedidosRoute,
   PrecosRoute: PrecosRoute,

@@ -17,6 +17,7 @@ const NAV = [
   { to: "/recomendador", label: "Recomendador", icon: Compass },
   { to: "/alertas", label: "Alertas", icon: Bell },
   { to: "/comparativo", label: "Comparativo", icon: Target },
+  { to: "/craft", label: "Craft", icon: Calculator },
   { to: "/configuracoes", label: "Configurações", icon: Settings },
 ] as const;
 
