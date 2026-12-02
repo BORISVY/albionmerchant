@@ -30,6 +30,7 @@ create index if not exists items_tier_enchant_idx on public.items(tier, enchant)
 -- Timestamp da cotação informado pela API (diferente do momento da sincronização).
 alter table public.prices add column if not exists source_updated_at timestamptz;
 create index if not exists prices_source_idx on public.prices(source, updated_at desc);
+create index if not exists prices_updated_idx on public.prices(updated_at desc, id);
 
 -- A API fica habilitada por padrão; o usuário pode desligar em Configurações.
 alter table public.settings alter column api_sync_enabled set default true;

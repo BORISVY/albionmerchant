@@ -31,16 +31,18 @@ function Prices() {
 
   const list = useMemo(() => {
     const term = q.trim().toLowerCase();
-    return prices.filter((price) => {
-      if (city !== "all" && price.city_id !== city) return false;
-      if (quality !== "all" && price.quality !== quality) return false;
-      if (!term) return true;
-      const item = itemById.get(price.item_id);
-      return Boolean(
-        item
-        && (item.name_pt.toLowerCase().includes(term) || item.unique_name.toLowerCase().includes(term)),
-      );
-    });
+    return prices
+      .filter((price) => {
+        if (city !== "all" && price.city_id !== city) return false;
+        if (quality !== "all" && price.quality !== quality) return false;
+        if (!term) return true;
+        const item = itemById.get(price.item_id);
+        return Boolean(
+          item
+          && (item.name_pt.toLowerCase().includes(term) || item.unique_name.toLowerCase().includes(term)),
+        );
+      })
+      .sort((a, b) => Date.parse(b.source_updated_at ?? b.updated_at) - Date.parse(a.source_updated_at ?? a.updated_at));
   }, [prices, q, city, quality, itemById]);
 
   const pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
