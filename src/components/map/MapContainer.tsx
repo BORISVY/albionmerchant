@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useMemo, useCallback } from "react";
-import { MapContainer as LeafletMapContainer, TileLayer, Polygon, CircleMarker, Popup, Tooltip, useMapEvents, LayerGroup, Polyline } from "react-leaflet";
+import { MapContainer as LeafletMapContainer, TileLayer, Polygon, CircleMarker, Popup, Tooltip, useMapEvents, LayerGroup, Polyline, ImageOverlay } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { ZONES, Zone, getZoneById, ZONE_TYPE_COLORS, BIOME_COLORS, getConnectedZones } from "@/data/zones";
@@ -153,12 +153,18 @@ export function MapContainer({
         scrollWheelZoom={true}
         attributionControl={false}
         className="h-full w-full"
+        maxZoom={18}
+        minZoom={2}
+        maxBounds={[[15000, -15000], [-15000, 15000]]}
+        maxBoundsViscosity={1.0}
       >
-        <TileLayer
-          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors | Albion Online data from gameinfo.albiononline.com'
-          maxZoom={18}
-          minZoom={2}
+        {/* Mapa do jogo Albion Online (th.gl) */}
+        <ImageOverlay
+          url="https://cdn.th.gl/albion-online/map-tiles/world/preview.webp"
+          bounds={[[15000, -15000], [-15000, 15000]]}
+          opacity={1}
+          alt="Mapa do mundo de Albion Online"
+          crossOrigin="anonymous"
         />
 
         {/* Conexões entre zonas */}
