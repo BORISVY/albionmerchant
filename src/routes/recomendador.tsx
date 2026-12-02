@@ -17,7 +17,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { EmptyState, ProfitText, QualityBadge } from "@/components/shared";
-import { useMarket } from "@/lib/queries";
+import { useMarketFast } from "@/lib/queries";
 import { scanOpportunities, type RecommenderFilters } from "@/lib/recommender";
 import { formatSilver, timeAgo, QUALITIES } from "@/lib/albion";
 import { pageHead } from "@/lib/meta";
@@ -29,8 +29,10 @@ export const Route = createFileRoute("/recomendador")({
 });
 
 function Recommender() {
-  const { data: market } = useMarket();
-  const { items, cities, settings } = market;
+  const { data: market } = useMarketFast();
+  const items = market.items ?? [];
+  const cities = market.cities ?? [];
+  const settings = market.settings;
 
   const [filters, setFilters] = useState<RecommenderFilters>({
     qualities: [1],

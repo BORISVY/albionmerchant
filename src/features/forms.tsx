@@ -5,7 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { ItemSelect, CitySelect, QualitySelect, DangerNotice, ItemIcon } from '@/components/shared';
-import { useMarket, useUpsertItem, useUpsertPrice, useCreateOrder, type Item } from '@/lib/queries';
+import { useMarketFast, useUpsertItem, useUpsertPrice, useCreateOrder, type Item } from '@/lib/queries';
 import { classifyUniqueName, CATEGORIES } from '@/lib/albion';
 
 export function Field({ label, children }: { label: string; children: ReactNode }) { return <div className="field"><Label>{label}</Label>{children}</div>; }
@@ -28,7 +28,9 @@ export function ItemForm({ open, close, item }: { open: boolean; close: () => vo
 }
 
 export function PriceForm({ open, close, itemId }: { open: boolean; close: () => void; itemId?: number | undefined }) {
-  const { data: { cities, items } } = useMarket();
+  const { data: market } = useMarketFast();
+  const cities = market.cities ?? [];
+  const items = market.items ?? [];
   const save = useUpsertPrice();
   const [item, setItem] = useState(itemId);
   const [city, setCity] = useState(cities[0]?.id);
@@ -44,7 +46,11 @@ export function PriceForm({ open, close, itemId }: { open: boolean; close: () =>
 }
 
 export function OrderForm({ open, close }: { open: boolean; close: () => void }) {
-  const { data: { items, cities, settings } } = useMarket(); const save = useCreateOrder();
+  const { data: market } = useMarketFast();
+  const items = market.items ?? [];
+  const cities = market.cities ?? [];
+  const settings = market.settings;
+  const save = useCreateOrder();
   const [type, setType] = useState('buy'); const [item, setItem] = useState<number>(); const [city, setCity] = useState(cities[0]?.id); const [quality, setQuality] = useState(1);
   const [qty, setQty] = useState('1'); const [price, setPrice] = useState(''); const [setup, setSetup] = useState('0'); const [tax, setTax] = useState(settings?.premium === false ? '8' : '4'); const [transport, setTransport] = useState('0'); const [basis, setBasis] = useState(''); const [notes, setNotes] = useState('');
   const location = cities.find(c => c.id === city); const bm = location?.is_black_market;

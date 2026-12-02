@@ -8,12 +8,12 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ItemIcon, CategorySelect, TierSelect, EnchantSelect, CitySelect, QualitySelect, EmptyState } from '@/components/shared';
 import { ItemForm, PriceForm } from '@/features/forms';
-import { useMarket, useBulkUpsertItems, useSeedCatalog, type Item } from '@/lib/queries';
+import { useMarketFast, useBulkUpsertItems, useSeedCatalog, type Item } from '@/lib/queries';
 import { classifyUniqueName, CATEGORIES, formatSilver, formatWeight, timeAgo } from '@/lib/albion';
 import { pageHead } from '@/lib/meta';
 export const Route = createFileRoute('/catalogo')({ head: () => pageHead('Catálogo', 'Catálogo de itens, recursos e refinados de Albion Online.'), component: Catalog });
 function Catalog() {
- const { data: { items, cities, prices } } = useMarket(); const imp = useBulkUpsertItems(); const seed = useSeedCatalog();
+ const { data: market } = useMarketFast(); const items = market.items ?? []; const cities = market.cities ?? []; const prices = market.prices ?? []; const imp = useBulkUpsertItems(); const seed = useSeedCatalog();
  const [q,setQ]=useState(''); const [cat,setCat]=useState('all'); const [tier,setTier]=useState<number|'all'>('all'); const [ench,setEnch]=useState<number|'all'>('all'); const [city,setCity]=useState<number|'all'>(cities[0]?.id ?? 'all'); const [quality,setQuality]=useState<number|'all'>(1); const [page,setPage]=useState(0);
  const [form,setForm]=useState(false); const [edit,setEdit]=useState<Item>(); const [priceItem,setPriceItem]=useState<number>();
  const list=items.filter(i=>(i.name_pt.toLowerCase().includes(q.toLowerCase())||i.unique_name.toLowerCase().includes(q.toLowerCase()))&&(cat==='all'||i.category===cat)&&(tier==='all'||i.tier===tier)&&(ench==='all'||i.enchant===ench)); const pages=Math.max(1,Math.ceil(list.length/24)); const current=Math.min(page,pages-1);

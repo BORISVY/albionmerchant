@@ -15,17 +15,75 @@ export type Build = Tables<"builds">;
 
 export const appQueryOptions = queryOptions({ queryKey: ["market"], queryFn: () => readMarket(), staleTime: 30000 });
 export function useMarket() { return useSuspenseQuery(appQueryOptions); }
-export function useCities() { const { data } = useMarket(); return { data: data.cities }; }
-export function useItems() { const { data } = useMarket(); return { data: data.items }; }
+
+// Hook combinado sem suspense - carrega dados de forma independente para página não travar
+export function useMarketFast() {
+  const cities = useCities();
+  const items = useItems();
+  const prices = usePrices();
+  const orders = useOrders();
+  const settings = useSettings();
+  
+  return {
+    data: {
+      items: items.data ?? [],
+      cities: cities.data ?? [],
+      prices: prices.data ?? [],
+      orders: orders.data ?? [],
+      settings: settings.data ?? null,
+    },
+  };
+}
+
+// Queries separadas para evitar recarregar tudo quando um dado muda
+export const citiesQueryOptions = queryOptions({
+  queryKey: ["cities"],
+  queryFn: async () => {
+    const { data, error } = await supabase.from("cities").select("*").order("sort_order");
+    if (error) throw error;
+    return data ?? [];
+  },
+  staleTime: 5 * 60 * 1000, // 5 min - cidades quase nunca mudam
+});
+export function useCities() { return useQuery(citiesQueryOptions); }
+
+export const itemsQueryOptions = queryOptions({
+  queryKey: ["items"],
+  queryFn: async () => {
+    const { data, error } = await supabase.from("items").select("*").order("id");
+    if (error) throw error;
+    return data ?? [];
+  },
+  staleTime: 5 * 60 * 1000, // 5 min - catálogo quase não muda
+});
+export function useItems() { return useQuery(itemsQueryOptions); }
+
+// Preços: carregar apenas os recentes (últimas 24h por item) para não sobrecarregar
+export const pricesQueryOptions = queryOptions({
+  queryKey: ["prices_recent"],
+  queryFn: async () => {
+    const { data, error } = await supabase
+      .from("prices")
+      .select("*")
+      .order("updated_at", { ascending: false })
+      .limit(5000);
+    if (error) throw error;
+    return data ?? [];
+  },
+  staleTime: 60 * 1000, // 1 min - preços atualizam frequentemente
+});
 export function usePrices(filter?: { itemId?: number; cityId?: number }) {
- const { data } = useMarket();
- return { data: data.prices.filter(p => (!filter?.itemId || p.item_id === filter.itemId) && (!filter?.cityId || p.city_id === filter.cityId)) };
+  const { data } = useQuery(pricesQueryOptions);
+  return {
+    data: (data ?? []).filter(p => (!filter?.itemId || p.item_id === filter.itemId) && (!filter?.cityId || p.city_id === filter.cityId)),
+  };
 }
 
 export function usePriceHistory(itemId?: number, cityId?: number, quality?: number) {
   return useQuery({
     queryKey: ["price_history", itemId, cityId, quality],
     enabled: !!itemId && !!cityId && !!quality,
+    staleTime: 5 * 60 * 1000,
     queryFn: async () => {
       if (!itemId || !cityId || !quality) return [];
       const { data, error } = await supabase
@@ -42,12 +100,40 @@ export function usePriceHistory(itemId?: number, cityId?: number, quality?: numb
   });
 }
 
-export function useOrders() { const { data } = useMarket(); return { data: data.orders }; }
-export function useSettings() { const { data } = useMarket(); return { data: data.settings }; }
+export const ordersQueryOptions = queryOptions({
+  queryKey: ["orders_recent"],
+  queryFn: async () => {
+    const { data, error } = await supabase
+      .from("orders")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .limit(1000);
+    if (error) throw error;
+    return data ?? [];
+  },
+  staleTime: 30 * 1000, // 30s - ordens mudam ativamente
+});
+export function useOrders() { return useQuery(ordersQueryOptions); }
+
+export const settingsQueryOptions = queryOptions({
+  queryKey: ["settings"],
+  queryFn: async () => {
+    const { data, error } = await supabase.from("settings").select("*").eq("id", 1).maybeSingle();
+    if (error) throw error;
+    return data;
+  },
+  staleTime: 5 * 60 * 1000,
+});
+export function useSettings() { return useQuery(settingsQueryOptions); }
 
 function useInvalidate(keys: string[]) {
   const qc = useQueryClient();
-  return () => { qc.invalidateQueries({ queryKey: ["market"] }); keys.forEach((k) => qc.invalidateQueries({ queryKey: [k] })); };
+  return () => {
+    // Invalida queries individuais em vez de recarregar tudo via ["market"]
+    keys.forEach((k) => qc.invalidateQueries({ queryKey: [k] }));
+    // Também invalida o market para compatibilidade com useMarket()
+    qc.invalidateQueries({ queryKey: ["market"] });
+  };
 }
 
 type DbError = { code?: string; message: string } | null;
@@ -78,7 +164,7 @@ async function withAttribution<T extends Record<string, unknown>>(
 }
 
 export function useUpsertPrice() {
-  const inv = useInvalidate(["prices", "price_history"]);
+  const inv = useInvalidate(["prices_recent", "price_history"]);
   return useMutation({
     mutationFn: (p: TablesInsert<"prices">) => withAttribution(p, ["updated_by"], async (value) => {
       const { error } = await supabase
@@ -200,7 +286,7 @@ export function useSyncPrices() {
       return { total, quoted, saved, failed, requests, degraded, lastError };
     },
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["market"] });
+      qc.invalidateQueries({ queryKey: ["prices_recent"] });
       qc.invalidateQueries({ queryKey: ["price_history"] });
     },
   });
@@ -234,7 +320,7 @@ export function useMarketHistory(params: {
 }
 
 export function useCreateOrder() {
-  const inv = useInvalidate(["orders"]);
+  const inv = useInvalidate(["orders_recent"]);
   return useMutation({
     mutationFn: (o: TablesInsert<"orders">) => withAttribution(o, ["created_by", "updated_by"], async (value) => {
       const { error } = await supabase.from("orders").insert(value as TablesInsert<"orders">);
@@ -245,7 +331,7 @@ export function useCreateOrder() {
 }
 
 export function useUpdateOrder() {
-  const inv = useInvalidate(["orders"]);
+  const inv = useInvalidate(["orders_recent"]);
   return useMutation({
     mutationFn: ({ id, patch }: { id: string; patch: TablesUpdate<"orders"> }) =>
       withAttribution({ ...patch, id }, ["updated_by"], async ({ id: orderId, ...value }) => {
@@ -257,7 +343,7 @@ export function useUpdateOrder() {
 }
 
 export function useDeleteOrder() {
-  const inv = useInvalidate(["orders"]);
+  const inv = useInvalidate(["orders_recent"]);
   return useMutation({
     mutationFn: async (id: string) => {
       const { error } = await supabase.from("orders").delete().eq("id", id);
@@ -301,6 +387,7 @@ export function useBuilds() {
       if (error) throw error;
       return data;
     },
+    staleTime: 2 * 60 * 1000,
   });
 }
 

@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import { AlertTriangle, PackageOpen } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
@@ -8,7 +8,7 @@ import { CATEGORIES, QUALITIES, RISK_LABEL, iconUrl } from "@/lib/albion";
 import type { City, Item } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 
-export function ItemIcon({ uniqueName, size = 40, className }: { uniqueName: string; size?: number; className?: string }) {
+const ItemIconInner = ({ uniqueName, size = 40, className }: { uniqueName: string; size?: number; className?: string }) => {
   const [broken, setBroken] = useState(false);
   if (broken) {
     return (
@@ -32,7 +32,9 @@ export function ItemIcon({ uniqueName, size = 40, className }: { uniqueName: str
       className={cn("shrink-0 rounded-md", className)}
     />
   );
-}
+};
+
+export const ItemIcon = React.memo(ItemIconInner);
 
 export function itemLabel(i: Item) {
   return `${i.name_pt} (T${i.tier}${i.enchant ? "." + i.enchant : ""})`;

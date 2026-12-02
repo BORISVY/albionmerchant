@@ -24,7 +24,7 @@ import {
   useBuilds,
   useCreateBuild,
   useDeleteBuild,
-  useMarket,
+  useMarketFast,
   useUpdateBuild,
   type Build,
   type Item,
@@ -66,7 +66,9 @@ function itemsBySlot(items: Item[]): SlotItems {
 }
 
 function Builds() {
-  const { data: { items, prices } } = useMarket();
+  const { data: market } = useMarketFast();
+  const items = market.items ?? [];
+  const prices = market.prices ?? [];
   const builds = useBuilds();
   const remove = useDeleteBuild();
   const { name } = useIdentity();
@@ -260,7 +262,8 @@ function BuildForm({
   build?: Build | undefined;
   fallbackOwner: string | null;
 }) {
-  const { data: { items } } = useMarket();
+  const { data: market } = useMarketFast();
+  const items = market.items ?? [];
   const create = useCreateBuild();
   const update = useUpdateBuild();
   const [title, setTitle] = useState(build?.name ?? "");
@@ -386,7 +389,7 @@ function BuildForm({
                   <ItemPicker
                     items={bySlot.get(slot.key) ?? []}
                     value={selected?.id}
-                    onChange={(id) => setSlot(slot.key, items.find((item) => item.id === id)?.unique_name)}
+                    onChange={(id: number) => setSlot(slot.key, items.find((item: Item) => item.id === id)?.unique_name)}
                   />
                 </div>
               );

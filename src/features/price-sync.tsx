@@ -5,12 +5,15 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Progress } from "@/components/ui/progress";
-import { useMarket, useSyncPrices, useUpdateSettings } from "@/lib/queries";
+import { useMarketFast, useSyncPrices, useUpdateSettings } from "@/lib/queries";
 import { ALBION_SERVERS, normalizeServer, type PriceSyncProgress } from "@/lib/albion-api";
 import { QUALITIES, timeAgo } from "@/lib/albion";
 
 export function PriceSyncButton() {
-  const { data: { settings, prices, items } } = useMarket();
+  const { data: market } = useMarketFast();
+  const settings = market.settings;
+  const prices = market.prices;
+  const items = market.items;
   const sync = useSyncPrices();
   const saveSettings = useUpdateSettings();
   const [open, setOpen] = useState(false);

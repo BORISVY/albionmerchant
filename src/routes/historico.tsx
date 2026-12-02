@@ -4,7 +4,7 @@ import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YA
 import { AppLayout } from '@/components/app-layout';
 import { Field } from '@/features/forms';
 import { ItemSelect, CitySelect, QualitySelect, EmptyState, StatCard, ProfitText } from '@/components/shared';
-import { useMarket, useMarketHistory, usePriceHistory } from '@/lib/queries';
+import { useMarketFast, useMarketHistory, usePriceHistory } from '@/lib/queries';
 import { formatSilver } from '@/lib/albion';
 import { pageHead } from '@/lib/meta';
 
@@ -25,7 +25,10 @@ function compactSilver(value: number) {
 }
 
 function History() {
-  const { data: { items, cities, settings } } = useMarket();
+  const { data: market } = useMarketFast();
+  const items = market.items ?? [];
+  const cities = market.cities ?? [];
+  const settings = market.settings;
   const [item, setItem] = useState<number>();
   const [city, setCity] = useState<number | 'all'>(cities[0]?.id ?? 'all');
   const [quality, setQuality] = useState<number | 'all'>(1);

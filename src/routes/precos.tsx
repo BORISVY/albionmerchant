@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { ItemIcon, CitySelect, QualitySelect, EmptyState } from "@/components/shared";
 import { PriceForm } from "@/features/forms";
 import { PriceSyncButton } from "@/features/price-sync";
-import { useMarket } from "@/lib/queries";
+import { useMarketFast } from "@/lib/queries";
 import { formatSilver, timeAgo, QUALITIES } from "@/lib/albion";
 import { pageHead } from "@/lib/meta";
 
@@ -19,7 +19,10 @@ export const Route = createFileRoute("/precos")({
 const PAGE_SIZE = 40;
 
 function Prices() {
-  const { data: { prices, items, cities } } = useMarket();
+  const { data: market } = useMarketFast();
+  const prices = market.prices ?? [];
+  const items = market.items ?? [];
+  const cities = market.cities ?? [];
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
   const [city, setCity] = useState<number | "all">("all");
