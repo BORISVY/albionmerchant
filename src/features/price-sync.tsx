@@ -20,7 +20,7 @@ export function PriceSyncButton() {
 
   const latest = prices
     .filter((price) => price.source === "api")
-    .sort((a, b) => Date.parse(b.updated_at) - Date.parse(a.updated_at))[0];
+    .sort((a, b) => Date.parse(b.source_updated_at ?? b.updated_at) - Date.parse(a.source_updated_at ?? a.updated_at))[0];
   const server = normalizeServer(settings?.server);
   const percent = progress && progress.total > 0 ? Math.round((progress.processed / progress.total) * 100) : 0;
 
@@ -66,8 +66,8 @@ export function PriceSyncButton() {
           <div className="space-y-5">
             <div className="rounded-md border border-border bg-muted/30 p-3 text-sm">
               <div className="flex items-center justify-between gap-3">
-                <span className="text-muted-foreground">Última sincronização</span>
-                <span>{latest ? timeAgo(latest.updated_at) : "nunca"}</span>
+                <span className="text-muted-foreground">Cotação mais recente</span>
+                <span>{latest ? timeAgo(latest.source_updated_at ?? latest.updated_at) : "nenhuma"}</span>
               </div>
               <div className="mt-1 flex items-center justify-between gap-3">
                 <span className="text-muted-foreground">Itens no catálogo</span>
