@@ -1,9 +1,10 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import {
-  LayoutDashboard, BookOpen, Coins, LineChart, ScrollText, Calculator, Compass, Settings, Shield,
+  LayoutDashboard, BookOpen, Coins, LineChart, ScrollText, Calculator, Compass, Settings, Shield, Swords, UserRound,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { useIdentity } from "@/lib/identity";
 
 const NAV = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard },
@@ -11,6 +12,7 @@ const NAV = [
   { to: "/precos", label: "Preços", icon: Coins },
   { to: "/historico", label: "Histórico", icon: LineChart },
   { to: "/pedidos", label: "Pedidos", icon: ScrollText },
+  { to: "/builds", label: "Builds", icon: Swords },
   { to: "/calculadora", label: "Calculadora", icon: Calculator },
   { to: "/recomendador", label: "Recomendador", icon: Compass },
   { to: "/configuracoes", label: "Configurações", icon: Settings },
@@ -20,6 +22,7 @@ export function AppLayout({ children, title, subtitle, actions }: {
   children: ReactNode; title: string; subtitle?: string; actions?: ReactNode;
 }) {
   const path = useRouterState({ select: (s) => s.location.pathname });
+  const { name, rename } = useIdentity();
   return (
     <div className="flex min-h-screen">
       <aside className="fixed inset-y-0 left-0 hidden w-60 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground md:flex">
@@ -53,6 +56,10 @@ export function AppLayout({ children, title, subtitle, actions }: {
           })}
         </nav>
         <div className="border-t border-sidebar-border px-5 py-4 text-[11px] text-muted-foreground">
+          <div className="flex items-center gap-2 text-sidebar-foreground">
+            <UserRound className="h-3.5 w-3.5 text-primary" />
+            <span className="truncate">{name ?? "Sessão sem nome"}</span>
+          </div>
           Albion Merchant · Fase 1
         </div>
       </aside>
@@ -65,6 +72,16 @@ export function AppLayout({ children, title, subtitle, actions }: {
               {subtitle && <p className="text-sm text-muted-foreground">{subtitle}</p>}
             </div>
             {actions && <div className="flex min-w-0 flex-wrap items-center gap-2">{actions}</div>}
+            <button
+              type="button"
+              onClick={rename}
+              title="Trocar o nome desta sessão"
+              className="flex items-center gap-2 rounded-md border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
+            >
+              <UserRound className="h-3.5 w-3.5 text-primary" />
+              <span className="max-w-[9rem] truncate font-medium text-foreground">{name ?? "Sem nome"}</span>
+              <span className="hidden sm:inline">Trocar</span>
+            </button>
           </div>
           <nav className="flex gap-1 overflow-x-auto px-4 pb-2 md:hidden">
             {NAV.map(({ to, label }) => (

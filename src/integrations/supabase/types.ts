@@ -14,6 +14,43 @@ export type Database = {
   }
   public: {
     Tables: {
+      builds: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          description: string | null
+          id: string
+          name: string
+          owner_name: string | null
+          slots: Json
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          name: string
+          owner_name?: string | null
+          slots?: Json
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          name?: string
+          owner_name?: string | null
+          slots?: Json
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       cities: {
         Row: {
           code: string
@@ -26,6 +63,7 @@ export type Database = {
           refining_bonus: string | null
           sort_order: number
           transport_risk: Database["public"]["Enums"]["transport_risk"]
+          updated_by: string | null
         }
         ComputedFields: never
         Insert: {
@@ -39,6 +77,7 @@ export type Database = {
           refining_bonus?: string | null
           sort_order?: number
           transport_risk?: Database["public"]["Enums"]["transport_risk"]
+          updated_by?: string | null
         }
         Update: {
           code?: string
@@ -51,6 +90,7 @@ export type Database = {
           refining_bonus?: string | null
           sort_order?: number
           transport_risk?: Database["public"]["Enums"]["transport_risk"]
+          updated_by?: string | null
         }
         Relationships: []
       }
@@ -70,6 +110,7 @@ export type Database = {
           slot_type: string | null
           tier: number
           unique_name: string
+          updated_by: string | null
           weight: number | null
         }
         ComputedFields: never
@@ -88,6 +129,7 @@ export type Database = {
           slot_type?: string | null
           tier?: number
           unique_name: string
+          updated_by?: string | null
           weight?: number | null
         }
         Update: {
@@ -105,6 +147,7 @@ export type Database = {
           slot_type?: string | null
           tier?: number
           unique_name?: string
+          updated_by?: string | null
           weight?: number | null
         }
         Relationships: []
@@ -115,6 +158,7 @@ export type Database = {
           closed_at: string | null
           cost_basis: number | null
           created_at: string
+          created_by: string | null
           id: string
           item_id: number
           market_tax_percent: number
@@ -129,6 +173,7 @@ export type Database = {
           transport_cost: number
           type: Database["public"]["Enums"]["order_type"]
           unit_price: number
+          updated_by: string | null
         }
         ComputedFields: never
         Insert: {
@@ -136,6 +181,7 @@ export type Database = {
           closed_at?: string | null
           cost_basis?: number | null
           created_at?: string
+          created_by?: string | null
           id?: string
           item_id: number
           market_tax_percent?: number
@@ -150,12 +196,14 @@ export type Database = {
           transport_cost?: number
           type: Database["public"]["Enums"]["order_type"]
           unit_price: number
+          updated_by?: string | null
         }
         Update: {
           city_id?: number
           closed_at?: string | null
           cost_basis?: number | null
           created_at?: string
+          created_by?: string | null
           id?: string
           item_id?: number
           market_tax_percent?: number
@@ -170,6 +218,7 @@ export type Database = {
           transport_cost?: number
           type?: Database["public"]["Enums"]["order_type"]
           unit_price?: number
+          updated_by?: string | null
         }
         Relationships: [
           {
@@ -191,6 +240,7 @@ export type Database = {
       price_history: {
         Row: {
           buy_price: number | null
+          changed_by: string | null
           city_id: number
           id: number
           item_id: number
@@ -202,6 +252,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           buy_price?: number | null
+          changed_by?: string | null
           city_id: number
           id?: number
           item_id: number
@@ -212,6 +263,7 @@ export type Database = {
         }
         Update: {
           buy_price?: number | null
+          changed_by?: string | null
           city_id?: number
           id?: number
           item_id?: number
@@ -249,6 +301,7 @@ export type Database = {
           source: Database["public"]["Enums"]["price_source"]
           source_updated_at: string | null
           updated_at: string
+          updated_by: string | null
           volume: number | null
         }
         ComputedFields: never
@@ -263,6 +316,7 @@ export type Database = {
           source?: Database["public"]["Enums"]["price_source"]
           source_updated_at?: string | null
           updated_at?: string
+          updated_by?: string | null
           volume?: number | null
         }
         Update: {
@@ -276,6 +330,7 @@ export type Database = {
           source?: Database["public"]["Enums"]["price_source"]
           source_updated_at?: string | null
           updated_at?: string
+          updated_by?: string | null
           volume?: number | null
         }
         Relationships: [
@@ -320,6 +375,7 @@ export type Database = {
           premium: boolean
           server: string
           tolerancia_risco: number
+          updated_by: string | null
         }
         ComputedFields: never
         Insert: {
@@ -330,6 +386,7 @@ export type Database = {
           premium?: boolean
           server?: string
           tolerancia_risco?: number
+          updated_by?: string | null
         }
         Update: {
           api_sync_enabled?: boolean
@@ -339,6 +396,7 @@ export type Database = {
           premium?: boolean
           server?: string
           tolerancia_risco?: number
+          updated_by?: string | null
         }
         Relationships: []
       }

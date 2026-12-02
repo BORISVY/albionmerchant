@@ -3,6 +3,7 @@ import { readMarket, readMarketHistory, seedFullCatalog, syncPricesBatch } from 
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables, TablesInsert, TablesUpdate } from "@/integrations/supabase/types";
 import type { PriceSyncProgress } from "./albion-api";
+import { readActor } from "./actor";
 
 export type City = Tables<"cities">;
 export type Item = Tables<"items">;
@@ -10,6 +11,7 @@ export type Price = Tables<"prices">;
 export type Order = Tables<"orders">;
 export type Settings = Tables<"settings">;
 export type PriceHistory = Tables<"price_history">;
+export type Build = Tables<"builds">;
 
 export const appQueryOptions = queryOptions({ queryKey: ["market"], queryFn: () => readMarket(), staleTime: 30000 });
 export function useMarket() { return useSuspenseQuery(appQueryOptions); }
@@ -48,15 +50,42 @@ function useInvalidate(keys: string[]) {
   return () => { qc.invalidateQueries({ queryKey: ["market"] }); keys.forEach((k) => qc.invalidateQueries({ queryKey: [k] })); };
 }
 
+type DbError = { code?: string; message: string } | null;
+type ActorField = "created_by" | "updated_by";
+
+// A migration que cria as colunas de autoria pode ainda não ter sido aplicada.
+// Na primeira falha por coluna inexistente passamos a gravar sem autoria.
+let attributionSupported = true;
+
+function actorFields(keys: ActorField[]): Record<string, string> {
+  const name = readActor();
+  if (!attributionSupported || !name) return {};
+  return Object.fromEntries(keys.map((key) => [key, name]));
+}
+
+async function withAttribution<T extends Record<string, unknown>>(
+  payload: T,
+  keys: ActorField[],
+  run: (value: Record<string, unknown>) => Promise<{ error: DbError }>,
+): Promise<void> {
+  const extra = actorFields(keys);
+  let { error } = await run({ ...payload, ...extra });
+  if (error?.code === "42703" && Object.keys(extra).length) {
+    attributionSupported = false;
+    ({ error } = await run(payload));
+  }
+  if (error) throw error;
+}
+
 export function useUpsertPrice() {
   const inv = useInvalidate(["prices", "price_history"]);
   return useMutation({
-    mutationFn: async (p: TablesInsert<"prices">) => {
+    mutationFn: (p: TablesInsert<"prices">) => withAttribution(p, ["updated_by"], async (value) => {
       const { error } = await supabase
         .from("prices")
-        .upsert(p, { onConflict: "item_id,city_id,quality" });
-      if (error) throw error;
-    },
+        .upsert(value as TablesInsert<"prices">, { onConflict: "item_id,city_id,quality" });
+      return { error };
+    }),
     onSuccess: inv,
   });
 }
@@ -64,10 +93,10 @@ export function useUpsertPrice() {
 export function useUpsertItem() {
   const inv = useInvalidate(["items"]);
   return useMutation({
-    mutationFn: async (i: TablesInsert<"items">) => {
-      const { error } = await supabase.from("items").upsert(i, { onConflict: "unique_name" });
-      if (error) throw error;
-    },
+    mutationFn: (i: TablesInsert<"items">) => withAttribution(i, ["updated_by"], async (value) => {
+      const { error } = await supabase.from("items").upsert(value as TablesInsert<"items">, { onConflict: "unique_name" });
+      return { error };
+    }),
     onSuccess: inv,
   });
 }
@@ -92,33 +121,62 @@ export function useBulkUpsertItems() {
 export function useSeedCatalog() {
   const inv = useInvalidate(["items"]);
   return useMutation({
-    mutationFn: () => seedFullCatalog(),
+    mutationFn: () => {
+      const actor = readActor();
+      return seedFullCatalog({ data: actor ? { actor } : {} });
+    },
     onSuccess: inv,
   });
 }
 
 const wait = (milliseconds: number) => new Promise((resolve) => setTimeout(resolve, milliseconds));
+const SYNC_BATCH = 150;
 
 export function useSyncPrices() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ qualities, onProgress }: {
+    mutationFn: async ({ qualities, totalItems, onProgress }: {
       qualities?: number[];
+      totalItems?: number;
       onProgress?: (progress: PriceSyncProgress) => void;
     }) => {
       let offset = 0;
-      let total = 0;
+      let total = Math.max(0, totalItems ?? 0);
       let quoted = 0;
       let saved = 0;
+      let failed = 0;
       let requests = 0;
       let rateLimitRetries = 0;
       let degraded = false;
+      let lastError: string | null = null;
 
       for (;;) {
-        const result = await syncPricesBatch({ data: { offset, limit: 150, ...(qualities ? { qualities } : {}) } });
+        const actor = readActor();
+        let result;
+        try {
+          result = await syncPricesBatch({
+            data: {
+              offset,
+              limit: SYNC_BATCH,
+              ...(qualities ? { qualities } : {}),
+              ...(actor ? { actor } : {}),
+            },
+          });
+        } catch (error) {
+          // Um lote com problema nunca interrompe a sincronização: registra e segue.
+          requests += 1;
+          failed += SYNC_BATCH;
+          lastError = error instanceof Error ? error.message : "Falha inesperada na sincronização.";
+          offset += SYNC_BATCH;
+          onProgress?.({ processed: offset, total, quoted, saved, failed, requests, lastError });
+          if (!total || offset >= total) break;
+          await wait(1600);
+          continue;
+        }
+
         if (result.rateLimited) {
           rateLimitRetries += 1;
-          if (rateLimitRetries > 3) throw new Error("A API continua limitando as requisições. Aguarde alguns minutos.");
+          if (rateLimitRetries > 5) throw new Error("A API continua limitando as requisições. Aguarde alguns minutos e tente novamente.");
           await wait(result.retryAfterSeconds * 1000);
           continue;
         }
@@ -128,16 +186,18 @@ export function useSyncPrices() {
         total = result.total;
         quoted += result.quoted;
         saved += result.saved;
+        failed += result.failed;
         degraded = degraded || result.degraded;
+        if (result.lastError) lastError = result.lastError;
         offset = result.nextOffset;
-        onProgress?.({ processed: offset, total, quoted, saved, requests });
+        onProgress?.({ processed: offset, total, quoted, saved, failed, requests, lastError });
 
         if (result.done) break;
-        if (result.processed === 0) throw new Error("A sincronização não avançou. Tente novamente.");
+        if (result.processed === 0) break;
         await wait(1100);
       }
 
-      return { total, quoted, saved, requests, degraded };
+      return { total, quoted, saved, failed, requests, degraded, lastError };
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["market"] });
@@ -176,10 +236,10 @@ export function useMarketHistory(params: {
 export function useCreateOrder() {
   const inv = useInvalidate(["orders"]);
   return useMutation({
-    mutationFn: async (o: TablesInsert<"orders">) => {
-      const { error } = await supabase.from("orders").insert(o);
-      if (error) throw error;
-    },
+    mutationFn: (o: TablesInsert<"orders">) => withAttribution(o, ["created_by", "updated_by"], async (value) => {
+      const { error } = await supabase.from("orders").insert(value as TablesInsert<"orders">);
+      return { error };
+    }),
     onSuccess: inv,
   });
 }
@@ -187,10 +247,11 @@ export function useCreateOrder() {
 export function useUpdateOrder() {
   const inv = useInvalidate(["orders"]);
   return useMutation({
-    mutationFn: async ({ id, patch }: { id: string; patch: TablesUpdate<"orders"> }) => {
-      const { error } = await supabase.from("orders").update(patch).eq("id", id);
-      if (error) throw error;
-    },
+    mutationFn: ({ id, patch }: { id: string; patch: TablesUpdate<"orders"> }) =>
+      withAttribution({ ...patch, id }, ["updated_by"], async ({ id: orderId, ...value }) => {
+        const { error } = await supabase.from("orders").update(value as TablesUpdate<"orders">).eq("id", orderId as string);
+        return { error };
+      }),
     onSuccess: inv,
   });
 }
@@ -209,10 +270,10 @@ export function useDeleteOrder() {
 export function useUpdateSettings() {
   const inv = useInvalidate(["settings"]);
   return useMutation({
-    mutationFn: async (patch: TablesUpdate<"settings">) => {
-      const { error } = await supabase.from("settings").upsert({ id: 1, ...patch });
-      if (error) throw error;
-    },
+    mutationFn: (patch: TablesUpdate<"settings">) => withAttribution(patch, ["updated_by"], async (value) => {
+      const { error } = await supabase.from("settings").upsert({ id: 1, ...(value as TablesUpdate<"settings">) });
+      return { error };
+    }),
     onSuccess: inv,
   });
 }
@@ -220,8 +281,57 @@ export function useUpdateSettings() {
 export function useUpdateCity() {
   const inv = useInvalidate(["cities"]);
   return useMutation({
-    mutationFn: async ({ id, patch }: { id: number; patch: TablesUpdate<"cities"> }) => {
-      const { error } = await supabase.from("cities").update(patch).eq("id", id);
+    mutationFn: ({ id, patch }: { id: number; patch: TablesUpdate<"cities"> }) =>
+      withAttribution({ ...patch, id }, ["updated_by"], async ({ id: cityId, ...value }) => {
+        const { error } = await supabase.from("cities").update(value as TablesUpdate<"cities">).eq("id", cityId as number);
+        return { error };
+      }),
+    onSuccess: inv,
+  });
+}
+
+export function useBuilds() {
+  return useQuery({
+    queryKey: ["builds"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("builds")
+        .select("*")
+        .order("updated_at", { ascending: false });
+      if (error) throw error;
+      return data;
+    },
+  });
+}
+
+export function useCreateBuild() {
+  const inv = useInvalidate(["builds"]);
+  return useMutation({
+    mutationFn: (build: TablesInsert<"builds">) => withAttribution(build, ["created_by", "updated_by"], async (value) => {
+      const { error } = await supabase.from("builds").insert(value as TablesInsert<"builds">);
+      return { error };
+    }),
+    onSuccess: inv,
+  });
+}
+
+export function useUpdateBuild() {
+  const inv = useInvalidate(["builds"]);
+  return useMutation({
+    mutationFn: ({ id, patch }: { id: string; patch: TablesUpdate<"builds"> }) =>
+      withAttribution({ ...patch, id }, ["updated_by"], async ({ id: buildId, ...value }) => {
+        const { error } = await supabase.from("builds").update(value as TablesUpdate<"builds">).eq("id", buildId as string);
+        return { error };
+      }),
+    onSuccess: inv,
+  });
+}
+
+export function useDeleteBuild() {
+  const inv = useInvalidate(["builds"]);
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from("builds").delete().eq("id", id);
       if (error) throw error;
     },
     onSuccess: inv,

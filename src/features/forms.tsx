@@ -6,7 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { ItemSelect, CitySelect, QualitySelect, DangerNotice, ItemIcon } from '@/components/shared';
 import { useMarket, useUpsertItem, useUpsertPrice, useCreateOrder, type Item } from '@/lib/queries';
-import { classifyUniqueName, CATEGORIES, BLACK_MARKET_CATEGORIES } from '@/lib/albion';
+import { classifyUniqueName, CATEGORIES } from '@/lib/albion';
 
 export function Field({ label, children }: { label: string; children: ReactNode }) { return <div className="field"><Label>{label}</Label>{children}</div>; }
 export function SelectField({ label, value, set, options }: { label: string; value: string; set: (v: string) => void; options: [string, string][] }) { return <Field label={label}><select aria-label={label} value={value} onChange={e => set(e.target.value)} className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm">{options.map(([v,l]) => <option key={v} value={v}>{l}</option>)}</select></Field>; }
@@ -34,10 +34,9 @@ export function PriceForm({ open, close, itemId }: { open: boolean; close: () =>
   const [city, setCity] = useState(cities[0]?.id);
   const [quality, setQuality] = useState(1);
   const [sell, setSell] = useState(''); const [buy, setBuy] = useState(''); const [volume, setVolume] = useState('');
-  const location = cities.find(c => c.id === city); const selected = items.find(i => i.id === item);
+  const location = cities.find(c => c.id === city);
   async function submit(e: FormEvent) {
     e.preventDefault(); if (!item || !city) { toast.error('Selecione item e cidade.'); return; }
-    if (location?.is_black_market && selected && !BLACK_MARKET_CATEGORIES.has(selected.category)) { toast.error('O Black Market não compra essa categoria.'); return; }
     if ((!sell && !buy) || (sell && Number(sell) <= 0) || (buy && Number(buy) <= 0)) { toast.error('Informe ao menos um preço positivo.'); return; }
     try { await save.mutateAsync({ item_id: item, city_id: city, quality, sell_price: location?.is_black_market ? null : sell ? Number(sell) : null, buy_price: buy ? Number(buy) : null, volume: volume ? Number(volume) : null, source: 'manual' }); toast.success('Preço registrado e histórico atualizado.'); close(); } catch { toast.error('Não foi possível registrar o preço.'); }
   }
@@ -51,8 +50,7 @@ export function OrderForm({ open, close }: { open: boolean; close: () => void })
   const location = cities.find(c => c.id === city); const bm = location?.is_black_market;
   async function submit(e: FormEvent) {
     e.preventDefault(); if (!item || !city) { toast.error('Selecione item e cidade.'); return; }
-    const selected = items.find(i => i.id === item);
-    if (bm && (type !== 'sell' || !selected || !BLACK_MARKET_CATEGORIES.has(selected.category))) { toast.error('No Black Market, registre apenas vendas de equipamentos e consumíveis.'); return; }
+    if (bm && type !== 'sell') { toast.error('No Black Market apenas vendas são permitidas.'); return; }
     try { await save.mutateAsync({ type: type === 'buy' ? 'buy' : 'sell', item_id: item, city_id: city, quality, qty: Number(qty), unit_price: Number(price), setup_fee: bm ? 0 : Number(setup), market_tax_percent: Number(tax), transport_cost: Number(transport), cost_basis: type === 'sell' && basis ? Number(basis) : null, notes, risk_level: location?.transport_risk ?? 'baixo' }); toast.success('Pedido criado.'); close(); } catch { toast.error('Não foi possível criar o pedido.'); }
   }
   return <Dialog open={open} onOpenChange={v => !v && close()}><DialogContent className="max-h-[90vh] overflow-y-auto"><DialogHeader><DialogTitle>Novo pedido</DialogTitle><DialogDescription>Compra ou venda de itens</DialogDescription></DialogHeader><form onSubmit={submit} className="space-y-4"><SelectField label="Tipo de pedido" value={type} set={setType} options={[["buy","Compra"],["sell","Venda"]]} /><Field label="Item"><ItemSelect items={items} value={item} onChange={setItem} /></Field><div className="grid grid-cols-2 gap-4"><Field label="Cidade"><CitySelect cities={cities} value={city} onChange={v => { if(typeof v === 'number') { setCity(v); const c = cities.find(c => c.id === v); setTax(String((c?.market_tax_rate ?? .04) * 100 * (settings?.premium === false ? 2 : 1))); } }} /></Field><Field label="Qualidade"><QualitySelect value={quality} onChange={v => typeof v === 'number' && setQuality(v)} /></Field><NumberField label="Quantidade" value={qty} set={setQty} min={1} step="1" /><NumberField label="Preço unitário" value={price} set={setPrice} min={0.01} />{!bm && <NumberField label="Setup total" value={setup} set={setSetup} />}<NumberField label="Taxa de mercado (%)" value={tax} set={setTax} max={100} /><NumberField label="Transporte total" value={transport} set={setTransport} />{type === 'sell' && <NumberField label="Custo de aquisição por unidade" value={basis} set={setBasis} required={false} />}</div><Field label="Notas"><Input aria-label="Notas" value={notes} onChange={e => setNotes(e.target.value)} /></Field>{location?.is_dangerous && <DangerNotice>Transporte perigoso: a carga pode ser perdida integralmente.</DangerNotice>}<Button type="submit" disabled={save.isPending}>Criar pedido</Button></form></DialogContent></Dialog>;

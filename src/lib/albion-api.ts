@@ -44,5 +44,7 @@ export type PriceSyncProgress = {
   total: number;
   quoted: number;
   saved: number;
+  failed: number;
   requests: number;
+  lastError?: string | null;
 };

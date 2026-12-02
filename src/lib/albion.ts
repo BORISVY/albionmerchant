@@ -54,10 +54,8 @@ export const REFINING: Record<
   WOOD: { refined: "PLANKS", city: "Fort Sterling", rawPt: "Madeira", refinedPt: "Tábuas" },
 };
 
-/** Categorias que o Black Market compra (nunca recursos crus/refinados). */
-export const BLACK_MARKET_CATEGORIES = new Set([
-  "weapon", "armor", "offhand", "cape", "bag", "potion", "food", "tool", "gathering_gear",
-]);
+/** O Black Market negocia apenas preços de compra (bid); nunca tem preço de venda. */
+export const BLACK_MARKET_BUY_ONLY = true;
 
 export const BONUS = {
   base: 0.18,

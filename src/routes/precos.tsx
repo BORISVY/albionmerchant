@@ -90,6 +90,7 @@ function Prices() {
                   <th>COMPRA (BID)</th>
                   <th>VOLUME</th>
                   <th>ATUALIZAÇÃO</th>
+                  <th>POR</th>
                 </tr>
               </thead>
               <tbody>
@@ -113,6 +114,9 @@ function Prices() {
                         <div className="text-[10px] text-muted-foreground">
                           {price.source === "manual" ? "Cadastro manual" : "Cotação da API"}
                         </div>
+                      </td>
+                      <td className="text-xs">
+                        {price.updated_by ?? <span className="text-muted-foreground">—</span>}
                       </td>
                     </tr>
                   );

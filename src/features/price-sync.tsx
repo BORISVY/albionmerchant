@@ -36,14 +36,18 @@ export function PriceSyncButton() {
       return;
     }
     setFinished(false);
-    setProgress({ processed: 0, total: items.length, quoted: 0, saved: 0, requests: 0 });
+    setProgress({ processed: 0, total: items.length, quoted: 0, saved: 0, failed: 0, requests: 0 });
     try {
       if (settings?.api_sync_enabled === false) await saveSettings.mutateAsync({ api_sync_enabled: true });
-      const result = await sync.mutateAsync({ qualities, onProgress: setProgress });
+      const result = await sync.mutateAsync({ qualities, totalItems: items.length, onProgress: setProgress });
       setFinished(true);
-      toast.success(result.degraded
-        ? `${result.quoted} cotações encontradas e ${result.saved} salvas. Aplique a migration para guardar a data original da cotação.`
-        : `${result.quoted} cotações encontradas e ${result.saved} salvas pela API.`);
+      if (result.failed) {
+        toast.warning(`${result.quoted} cotações encontradas, ${result.saved} salvas e ${result.failed} registros rejeitados. A sincronização foi até o fim do catálogo.`);
+      } else if (result.degraded) {
+        toast.success(`${result.quoted} cotações encontradas e ${result.saved} salvas. Aplique a migration para guardar a data original da cotação.`);
+      } else {
+        toast.success(`${result.quoted} cotações encontradas e ${result.saved} salvas pela API.`);
+      }
     } catch (error) {
       setFinished(true);
       toast.error(error instanceof Error ? error.message : "Não foi possível sincronizar os preços.");
@@ -106,7 +110,13 @@ export function PriceSyncButton() {
                   <span>{progress.requests} requisições</span>
                   <span>{progress.quoted} cotações na API</span>
                   <span>{progress.saved} registros salvos</span>
+                  {progress.failed > 0 && <span className="text-warning">{progress.failed} rejeitados</span>}
                 </div>
+                {progress.lastError && progress.failed > 0 && (
+                  <p className="text-[11px] text-warning/80">
+                    Último aviso do banco: {progress.lastError}
+                  </p>
+                )}
               </div>
             )}
 
@@ -114,6 +124,8 @@ export function PriceSyncButton() {
               <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
               <p>
                 Somente preços retornados pela API são gravados. Itens sem anúncio ficam sem cotação.
+                O Black Market entra apenas com preço de compra. A sincronização percorre o catálogo
+                inteiro e continua mesmo se um lote for rejeitado pelo banco.
                 O app respeita o limite de 100 requisições por minuto e faz uma pausa entre os lotes.
               </p>
             </div>
