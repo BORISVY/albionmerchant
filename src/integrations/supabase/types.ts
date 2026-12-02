@@ -57,34 +57,55 @@ export type Database = {
       items: {
         Row: {
           category: string
+          crafting_category: string | null
           created_at: string
           enchant: number
           icon_url: string | null
           id: number
+          item_power: number | null
+          max_quality: number | null
           name_pt: string
+          shop_category: string | null
+          shop_subcategory: string | null
+          slot_type: string | null
           tier: number
           unique_name: string
+          weight: number | null
         }
         ComputedFields: never
         Insert: {
           category?: string
+          crafting_category?: string | null
           created_at?: string
           enchant?: number
           icon_url?: string | null
           id?: number
+          item_power?: number | null
+          max_quality?: number | null
           name_pt: string
+          shop_category?: string | null
+          shop_subcategory?: string | null
+          slot_type?: string | null
           tier?: number
           unique_name: string
+          weight?: number | null
         }
         Update: {
           category?: string
+          crafting_category?: string | null
           created_at?: string
           enchant?: number
           icon_url?: string | null
           id?: number
+          item_power?: number | null
+          max_quality?: number | null
           name_pt?: string
+          shop_category?: string | null
+          shop_subcategory?: string | null
+          slot_type?: string | null
           tier?: number
           unique_name?: string
+          weight?: number | null
         }
         Relationships: []
       }
@@ -226,6 +247,7 @@ export type Database = {
           quality: number
           sell_price: number | null
           source: Database["public"]["Enums"]["price_source"]
+          source_updated_at: string | null
           updated_at: string
           volume: number | null
         }
@@ -239,6 +261,7 @@ export type Database = {
           quality?: number
           sell_price?: number | null
           source?: Database["public"]["Enums"]["price_source"]
+          source_updated_at?: string | null
           updated_at?: string
           volume?: number | null
         }
@@ -251,6 +274,7 @@ export type Database = {
           quality?: number
           sell_price?: number | null
           source?: Database["public"]["Enums"]["price_source"]
+          source_updated_at?: string | null
           updated_at?: string
           volume?: number | null
         }

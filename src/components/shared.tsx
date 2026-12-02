@@ -141,7 +141,7 @@ export function EnchantSelect({ value, onChange }: { value: number | "all"; onCh
       <SelectTrigger><SelectValue placeholder="Encantamento" /></SelectTrigger>
       <SelectContent>
         <SelectItem value="all">Todos os encant.</SelectItem>
-        {[0, 1, 2, 3].map((e) => <SelectItem key={e} value={String(e)}>.{e}</SelectItem>)}
+        {[0, 1, 2, 3, 4].map((e) => <SelectItem key={e} value={String(e)}>.{e}</SelectItem>)}
       </SelectContent>
     </Select>
   );

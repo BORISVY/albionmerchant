@@ -1,7 +1,8 @@
 import { useMutation, useQuery, useQueryClient, useSuspenseQuery, queryOptions } from "@tanstack/react-query";
-import { readMarket } from "./market.functions";
+import { readMarket, readMarketHistory, seedFullCatalog, syncPricesBatch } from "./market.functions";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables, TablesInsert, TablesUpdate } from "@/integrations/supabase/types";
+import type { PriceSyncProgress } from "./albion-api";
 
 export type City = Tables<"cities">;
 export type Item = Tables<"items">;
@@ -85,6 +86,88 @@ export function useBulkUpsertItems() {
       return rows.length;
     },
     onSuccess: inv,
+  });
+}
+
+export function useSeedCatalog() {
+  const inv = useInvalidate(["items"]);
+  return useMutation({
+    mutationFn: () => seedFullCatalog(),
+    onSuccess: inv,
+  });
+}
+
+const wait = (milliseconds: number) => new Promise((resolve) => setTimeout(resolve, milliseconds));
+
+export function useSyncPrices() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ qualities, onProgress }: {
+      qualities?: number[];
+      onProgress?: (progress: PriceSyncProgress) => void;
+    }) => {
+      let offset = 0;
+      let total = 0;
+      let quoted = 0;
+      let saved = 0;
+      let requests = 0;
+      let rateLimitRetries = 0;
+
+      for (;;) {
+        const result = await syncPricesBatch({ data: { offset, limit: 150, ...(qualities ? { qualities } : {}) } });
+        if (result.rateLimited) {
+          rateLimitRetries += 1;
+          if (rateLimitRetries > 3) throw new Error("A API continua limitando as requisições. Aguarde alguns minutos.");
+          await wait(result.retryAfterSeconds * 1000);
+          continue;
+        }
+
+        rateLimitRetries = 0;
+        requests += 1;
+        total = result.total;
+        quoted += result.quoted;
+        saved += result.saved;
+        offset = result.nextOffset;
+        onProgress?.({ processed: offset, total, quoted, saved, requests });
+
+        if (result.done) break;
+        if (result.processed === 0) throw new Error("A sincronização não avançou. Tente novamente.");
+        await wait(1100);
+      }
+
+      return { total, quoted, saved, requests };
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["market"] });
+      qc.invalidateQueries({ queryKey: ["price_history"] });
+    },
+  });
+}
+
+export function useMarketHistory(params: {
+  uniqueName?: string | undefined;
+  location?: string | undefined;
+  quality?: number | undefined;
+  days?: number;
+  server?: string | undefined;
+}) {
+  const { uniqueName, location, quality, days = 30, server } = params;
+  return useQuery({
+    queryKey: ["market_history", uniqueName, location, quality, days, server],
+    enabled: Boolean(uniqueName && location && quality),
+    staleTime: 5 * 60 * 1000,
+    queryFn: async () => {
+      if (!uniqueName || !location || !quality) return null;
+      return readMarketHistory({
+        data: {
+          uniqueName,
+          location,
+          quality,
+          days,
+          ...(server ? { server } : {}),
+        },
+      });
+    },
   });
 }
 

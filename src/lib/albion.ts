@@ -10,9 +10,14 @@ export const CATEGORIES: Record<string, string> = {
   bag: "Bolsa",
   potion: "Poção",
   food: "Comida",
+  consumable: "Consumível",
   mount: "Montaria",
   tool: "Ferramenta",
   gathering_gear: "Equip. de coleta",
+  artifact: "Artefato",
+  material: "Material",
+  furniture: "Mobília",
+  farming: "Agricultura",
   unclassified: "Não classificado",
 };
 
@@ -75,17 +80,22 @@ export function classifyUniqueName(uniqueName: string): {
 } {
   const tierMatch = uniqueName.match(/^T([1-8])_/);
   const tier = tierMatch ? Number(tierMatch[1]) : 1;
-  const enchMatch = uniqueName.match(/@([1-3])$/);
+  const enchMatch = uniqueName.match(/@([1-4])$/);
   const enchant = enchMatch ? Number(enchMatch[1]) : 0;
   const body = uniqueName.replace(/^T[1-8]_/, "").replace(/@\d$/, "").replace(/_LEVEL\d$/, "");
 
   const rules: [RegExp, string][] = [
     [/^(METALBAR|PLANKS|CLOTH|LEATHER|STONEBLOCK)(_|$)/, "refined"],
     [/^(ORE|WOOD|FIBER|HIDE|ROCK)(_|$)/, "resource"],
+    [/^ARTEFACT/, "artifact"],
+    [/^FURNITUREITEM/, "furniture"],
+    [/^FARM_/, "farming"],
     [/^BAG/, "bag"],
     [/^CAPE/, "cape"],
     [/^POTION/, "potion"],
+    [/^(FISHINGBAIT|WORM)/, "consumable"],
     [/^(MEAL|FOOD|FISH)/, "food"],
+    [/^MOUNTUPGRADE/, "material"],
     [/^MOUNT/, "mount"],
     [/^(2H_TOOL|TOOL)/, "tool"],
     [/^(HEAD|ARMOR|SHOES)_GATHERER/, "gathering_gear"],
@@ -105,6 +115,11 @@ export function formatSilver(v: number | null | undefined, digits = 0) {
     maximumFractionDigits: digits,
     minimumFractionDigits: 0,
   }).format(v);
+}
+
+export function formatWeight(v: number | null | undefined) {
+  if (v == null || Number.isNaN(v)) return "—";
+  return `${new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 2 }).format(v)} kg`;
 }
 
 export function formatPct(v: number | null | undefined) {
