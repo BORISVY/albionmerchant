@@ -15,7 +15,6 @@ import { Route as CalculadoraRouteImport } from './routes/calculadora'
 import { Route as CatalogoRouteImport } from './routes/catalogo'
 import { Route as ConfiguracoesRouteImport } from './routes/configuracoes'
 import { Route as HistoricoRouteImport } from './routes/historico'
-import { Route as MapaRouteImport } from './routes/mapa'
 import { Route as PedidosRouteImport } from './routes/pedidos'
 import { Route as PrecosRouteImport } from './routes/precos'
 import { Route as RecomendadorRouteImport } from './routes/recomendador'
@@ -50,11 +49,6 @@ const HistoricoRoute = HistoricoRouteImport.update({
   path: '/historico',
   getParentRoute: () => rootRouteImport,
 } as any)
-const MapaRoute = MapaRouteImport.update({
-  id: '/mapa',
-  path: '/mapa',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const PedidosRoute = PedidosRouteImport.update({
   id: '/pedidos',
   path: '/pedidos',
@@ -78,7 +72,6 @@ export interface FileRoutesByFullPath {
   '/catalogo': typeof CatalogoRoute
   '/configuracoes': typeof ConfiguracoesRoute
   '/historico': typeof HistoricoRoute
-  '/mapa': typeof MapaRoute
   '/pedidos': typeof PedidosRoute
   '/precos': typeof PrecosRoute
   '/recomendador': typeof RecomendadorRoute
@@ -90,7 +83,6 @@ export interface FileRoutesByTo {
   '/catalogo': typeof CatalogoRoute
   '/configuracoes': typeof ConfiguracoesRoute
   '/historico': typeof HistoricoRoute
-  '/mapa': typeof MapaRoute
   '/pedidos': typeof PedidosRoute
   '/precos': typeof PrecosRoute
   '/recomendador': typeof RecomendadorRoute
@@ -103,7 +95,6 @@ export interface FileRoutesById {
   '/catalogo': typeof CatalogoRoute
   '/configuracoes': typeof ConfiguracoesRoute
   '/historico': typeof HistoricoRoute
-  '/mapa': typeof MapaRoute
   '/pedidos': typeof PedidosRoute
   '/precos': typeof PrecosRoute
   '/recomendador': typeof RecomendadorRoute
@@ -117,7 +108,6 @@ export interface FileRouteTypes {
     | '/catalogo'
     | '/configuracoes'
     | '/historico'
-    | '/mapa'
     | '/pedidos'
     | '/precos'
     | '/recomendador'
@@ -129,7 +119,6 @@ export interface FileRouteTypes {
     | '/catalogo'
     | '/configuracoes'
     | '/historico'
-    | '/mapa'
     | '/pedidos'
     | '/precos'
     | '/recomendador'
@@ -141,7 +130,6 @@ export interface FileRouteTypes {
     | '/catalogo'
     | '/configuracoes'
     | '/historico'
-    | '/mapa'
     | '/pedidos'
     | '/precos'
     | '/recomendador'
@@ -154,7 +142,6 @@ export interface RootRouteChildren {
   CatalogoRoute: typeof CatalogoRoute
   ConfiguracoesRoute: typeof ConfiguracoesRoute
   HistoricoRoute: typeof HistoricoRoute
-  MapaRoute: typeof MapaRoute
   PedidosRoute: typeof PedidosRoute
   PrecosRoute: typeof PrecosRoute
   RecomendadorRoute: typeof RecomendadorRoute
@@ -204,13 +191,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HistoricoRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/mapa': {
-      id: '/mapa'
-      path: '/mapa'
-      fullPath: '/mapa'
-      preLoaderRoute: typeof MapaRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/pedidos': {
       id: '/pedidos'
       path: '/pedidos'
@@ -242,7 +222,6 @@ const rootRouteChildren: RootRouteChildren = {
   CatalogoRoute: CatalogoRoute,
   ConfiguracoesRoute: ConfiguracoesRoute,
   HistoricoRoute: HistoricoRoute,
-  MapaRoute: MapaRoute,
   PedidosRoute: PedidosRoute,
   PrecosRoute: PrecosRoute,
   RecomendadorRoute: RecomendadorRoute,
