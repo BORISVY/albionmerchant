@@ -158,12 +158,12 @@ export function MapContainer({
         maxBounds={[[15000, -15000], [-15000, 15000]]}
         maxBoundsViscosity={1.0}
       >
-        {/* Mapa do jogo Albion Online (th.gl) */}
+        {/* Mapa do jogo Albion Online (th.gl) - Mapa oficial do jogo */}
         <ImageOverlay
-          url="https://cdn.th.gl/albion-online/map-tiles/world/preview.webp"
+          url="https://cdn.th.gl/albion-online/map-tiles/world/opengraph-image.jpg"
           bounds={[[15000, -15000], [-15000, 15000]]}
           opacity={1}
-          alt="Mapa do mundo de Albion Online"
+          alt="Mapa do mundo de Albion Online (mapa oficial do jogo)"
           crossOrigin="anonymous"
         />
 
