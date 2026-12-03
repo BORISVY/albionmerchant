@@ -1,11 +1,14 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
-import { Coins, ArrowUpRight, BookOpen, Shield, ArrowRight, ScrollText, CircleDot } from 'lucide-react';
+import { Coins, ArrowUpRight, BookOpen, Shield, ArrowRight, ScrollText, CircleDot, Target } from 'lucide-react';
 import { AppLayout } from '@/components/app-layout';
 import { Button } from '@/components/ui/button';
 import { ItemIcon, ProfitText, EmptyState } from '@/components/shared';
+import { Badge } from '@/components/ui/badge';
 import { useItems, useCities, usePrices, useOrders, useSettings } from '@/lib/queries';
 import { investedCapital, orderProfit } from '@/lib/formulas';
 import { formatSilver, timeAgo } from '@/lib/albion';
+import { scanTopOpportunity, type Opportunity } from '@/lib/recommender';
+import { useQuery } from '@tanstack/react-query';
 import { pageHead } from '@/lib/meta';
 export const Route = createFileRoute('/')({ head: () => pageHead('Dashboard', 'Seu capital, pedidos e cotações do mercado de Albion Online.'), component: Dashboard });
 function Dashboard() {
@@ -20,6 +23,10 @@ function Dashboard() {
   const orders = ordersData ?? [];
   const settings = settingsData;
   const open = orders.filter(o => ['open','partial'].includes(o.status));
+  const opportunity = useQuery({
+    queryKey: ['topOpportunity'],
+    queryFn: async () => scanTopOpportunity({ data: {} }),
+  });
   const invested = open.reduce((n,o) => n + investedCapital(o), 0);
   const projected = open.filter(o => o.type === 'sell').reduce((n,o) => n + (orderProfit(o) ?? 0),0);
   const realized = orders.filter(o => o.status === 'filled').reduce((n,o) => n + (o.realized_profit ?? 0),0);
@@ -57,6 +64,66 @@ function Dashboard() {
           </div>
         ))}
       </section>
+
+      {/* Oportunidade do Dia */}
+      {opportunity.data ? (
+        <section className="rounded-lg border border-gold-500/30 bg-gold-50/50 p-4 shadow-xl">
+          <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center gap-2">
+              <Target className="h-5 w-5 text-gold" />
+              <h3 className="text-lg font-bold text-gold">Oportunidade do Dia</h3>
+            </div>
+            <Badge variant="outline" className="bg-gold-100 text-gold-700">
+              {opportunity.data.sellIsBlackMarket ? 'BM' : ''}
+              {opportunity.data.sellIsDangerous ? 'PERIGOSA' : ''}
+            </Badge>
+          </div>
+          <div className="grid gap-4 md:grid-cols-4">
+            <div>
+              <div className="text-[10px] text-muted-foreground uppercase tracking-wider">Item</div>
+              <div className="text-lg font-bold truncate">{opportunity.data.itemNamePt}</div>
+              <div className="text-[10px] text-muted-foreground mt-0.5">
+                T{opportunity.data.itemTier}{opportunity.data.itemEnchant ? '.' + opportunity.data.itemEnchant : ''} · Q{opportunity.data.quality}
+              </div>
+            </div>
+            <div>
+              <div className="text-[10px] text-muted-foreground uppercase tracking-wider">Comprar em</div>
+              <div className="text-lg font-bold">{opportunity.data.buyCityName}</div>
+              <div className="text-[10px] text-muted-foreground mt-0.5">{formatSilver(opportunity.data.buyPrice)} prata</div>
+            </div>
+            <div>
+              <div className="text-[10px] text-muted-foreground uppercase tracking-wider">Vender em</div>
+              <div className="text-lg font-bold">{opportunity.data.sellCityName}</div>
+              <div className="text-[10px] text-muted-foreground mt-0.5">{formatSilver(opportunity.data.sellPrice)} prata</div>
+            </div>
+            <div>
+              <div className="text-[10px] text-muted-foreground uppercase tracking-wider">Lucro / Margem</div>
+              <div className="text-lg font-bold text-green-600">
+                <ProfitText value={opportunity.data.profit} />
+              </div>
+              <div className="text-[10px] text-muted-foreground mt-0.5">
+                {opportunity.data.margin.toFixed(0)}% · {opportunity.data.qty} unid.
+              </div>
+            </div>
+          </div>
+          <div className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">
+            <span>Capital necessário: {formatSilver(opportunity.data.totalCost)} prata</span>
+            <span>· Risco: {opportunity.data.transportRisk}</span>
+            <Link to="/recomendador">
+              <Button size="sm" variant="outline">
+                Ver mais oportunidades
+              </Button>
+            </Link>
+          </div>
+        </section>
+      ) : (
+        <section className="rounded-lg border border-border p-4">
+          <div className="flex items-center justify-between mb-3">
+            <h3 className="text-lg font-semibold">Oportunidade do Dia</h3>
+          </div>
+          <EmptyState title="Sem oportunidades" description="Sincronize preços para ver oportunidades de arbitragem." />
+        </section>
+      )}
       <div className="grid gap-8 xl:grid-cols-[1.4fr_1fr]">
         <section>
           <div className="section-title"><h3 className="text-lg">Últimas cotações</h3><Button variant="ghost" size="sm" asChild><Link to="/precos">Ver todas <ArrowUpRight /></Link></Button></div>

@@ -256,4 +256,28 @@ export const scanOpportunities = createServerFn({ method: "POST" })
     return opportunities.slice(0, limit);
   });
 
+/**
+ * Busca a melhor oportunidade de arbitragem do dia ("Oportunidade do Dia").
+ * Usa capital padrão de 100.000 prata, qualidades 1-5, exclui Black Market na compra
+ * e zonas perigosas. Retorna a melhor oportunidade com maior lucro absoluto.
+ */
+export const scanTopOpportunity = createServerFn({ method: 'POST' })
+  .validator((input: { actor?: string } | undefined) => input ?? {})
+  .handler(async ({ data }): Promise<Opportunity | null> => {
+    const filters: RecommenderFilters = {
+      qualities: [1, 2, 3, 4, 5],
+      minProfit: 0,
+      minMargin: 0,
+      maxCapital: 100_000,
+      categories: undefined,
+      tiers: undefined,
+      excludeBlackMarketBuy: true,
+      excludeDangerous: true,
+      limit: 100,
+    };
+
+    const results = await scanOpportunities({ data: { filters } });
+    return results[0] ?? null;
+  });
+
 export type { RecommenderFilters as RecommenderFiltersInput };
