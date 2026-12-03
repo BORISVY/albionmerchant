@@ -21,6 +21,7 @@ import { Route as HistoricoRouteImport } from './routes/historico'
 import { Route as PedidosRouteImport } from './routes/pedidos'
 import { Route as PrecosRouteImport } from './routes/precos'
 import { Route as RecomendadorRouteImport } from './routes/recomendador'
+import { Route as RoiRouteImport } from './routes/roi'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -82,6 +83,11 @@ const RecomendadorRoute = RecomendadorRouteImport.update({
   path: '/recomendador',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RoiRoute = RoiRouteImport.update({
+  id: '/roi',
+  path: '/roi',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -96,6 +102,7 @@ export interface FileRoutesByFullPath {
   '/pedidos': typeof PedidosRoute
   '/precos': typeof PrecosRoute
   '/recomendador': typeof RecomendadorRoute
+  '/roi': typeof RoiRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -110,6 +117,7 @@ export interface FileRoutesByTo {
   '/pedidos': typeof PedidosRoute
   '/precos': typeof PrecosRoute
   '/recomendador': typeof RecomendadorRoute
+  '/roi': typeof RoiRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -125,6 +133,7 @@ export interface FileRoutesById {
   '/pedidos': typeof PedidosRoute
   '/precos': typeof PrecosRoute
   '/recomendador': typeof RecomendadorRoute
+  '/roi': typeof RoiRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -141,6 +150,7 @@ export interface FileRouteTypes {
     | '/pedidos'
     | '/precos'
     | '/recomendador'
+    | '/roi'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -155,6 +165,7 @@ export interface FileRouteTypes {
     | '/pedidos'
     | '/precos'
     | '/recomendador'
+    | '/roi'
   id:
     | '__root__'
     | '/'
@@ -169,6 +180,7 @@ export interface FileRouteTypes {
     | '/pedidos'
     | '/precos'
     | '/recomendador'
+    | '/roi'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -184,6 +196,7 @@ export interface RootRouteChildren {
   PedidosRoute: typeof PedidosRoute
   PrecosRoute: typeof PrecosRoute
   RecomendadorRoute: typeof RecomendadorRoute
+  RoiRoute: typeof RoiRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -272,6 +285,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RecomendadorRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/roi': {
+      id: '/roi'
+      path: '/roi'
+      fullPath: '/roi'
+      preLoaderRoute: typeof RoiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -288,6 +308,7 @@ const rootRouteChildren: RootRouteChildren = {
   PedidosRoute: PedidosRoute,
   PrecosRoute: PrecosRoute,
   RecomendadorRoute: RecomendadorRoute,
+  RoiRoute: RoiRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
