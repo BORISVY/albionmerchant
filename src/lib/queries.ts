@@ -14,10 +14,19 @@ export type Settings = Tables<"settings">;
 export type PriceHistory = Tables<"price_history">;
 export type Build = Tables<"builds">;
 
-export const appQueryOptions = queryOptions({ queryKey: ["market"], queryFn: () => readMarket(), staleTime: 30000 });
-export function useMarket() { return useSuspenseQuery(appQueryOptions); }
+// Otimização: usar useQuery em vez de useSuspenseQuery para não bloquear o carregamento inicial
+// staleTime: 5 min - dados ficam frescos por 5 minutos
+// gcTime: 10 min - dados ficam em cache por 10 minutos mesmo sem uso
+export const appQueryOptions = queryOptions({ 
+  queryKey: ["market"], 
+  queryFn: () => readMarket(), 
+  staleTime: 5 * 60 * 1000,
+  gcTime: 10 * 60 * 1000,
+  refetchOnWindowFocus: false,
+});
+export function useMarket() { return useQuery(appQueryOptions); }
 
-// Hook combinado sem suspense - carrega dados de forma independente para página não travar
+// Hook combinado otimizado - carrega dados de forma independente sem bloquear a página
 export function useMarketFast() {
   const cities = useCities();
   const items = useItems();
@@ -44,7 +53,9 @@ export const citiesQueryOptions = queryOptions({
     if (error) throw error;
     return data ?? [];
   },
-  staleTime: 5 * 60 * 1000, // 5 min - cidades quase nunca mudam
+  staleTime: 5 * 60 * 1000,
+  gcTime: 10 * 60 * 1000,
+  refetchOnWindowFocus: false,
 });
 export function useCities() { return useQuery(citiesQueryOptions); }
 
@@ -55,11 +66,12 @@ export const itemsQueryOptions = queryOptions({
     if (error) throw error;
     return data ?? [];
   },
-  staleTime: 5 * 60 * 1000, // 5 min - catálogo quase não muda
+  staleTime: 5 * 60 * 1000,
+  gcTime: 10 * 60 * 1000,
+  refetchOnWindowFocus: false,
 });
 export function useItems() { return useQuery(itemsQueryOptions); }
 
-// Preços: carregar apenas os recentes (últimas 24h por item) para não sobrecarregar
 export const pricesQueryOptions = queryOptions({
   queryKey: ["prices_recent"],
   queryFn: async () => {
@@ -71,7 +83,9 @@ export const pricesQueryOptions = queryOptions({
     if (error) throw error;
     return data ?? [];
   },
-  staleTime: 60 * 1000, // 1 min - preços atualizam frequentemente
+  staleTime: 60 * 1000,
+  gcTime: 5 * 60 * 1000,
+  refetchOnWindowFocus: false,
 });
 export function usePrices(filter?: { itemId?: number; cityId?: number }) {
   const { data } = useQuery(pricesQueryOptions);
@@ -113,6 +127,8 @@ export const ordersQueryOptions = queryOptions({
     return data ?? [];
   },
   staleTime: 30 * 1000, // 30s - ordens mudam ativamente
+  gcTime: 5 * 60 * 1000, // 5 min - manter em cache
+  refetchOnWindowFocus: false,
 });
 export function useOrders() { return useQuery(ordersQueryOptions); }
 
@@ -124,6 +140,8 @@ export const settingsQueryOptions = queryOptions({
     return data;
   },
   staleTime: 5 * 60 * 1000,
+  gcTime: 10 * 60 * 1000, // 10 min - manter em cache
+  refetchOnWindowFocus: false,
 });
 export function useSettings() { return useQuery(settingsQueryOptions); }
 
@@ -389,6 +407,8 @@ export function useBuilds() {
       return data;
     },
     staleTime: 2 * 60 * 1000,
+    gcTime: 5 * 60 * 1000, // 5 min - manter em cache
+    refetchOnWindowFocus: false,
   });
 }
 
@@ -441,6 +461,8 @@ export const priceAlertsQueryOptions = queryOptions({
     return data ?? [];
   },
   staleTime: 30 * 1000, // 30s
+  gcTime: 5 * 60 * 1000, // 5 min - manter em cache
+  refetchOnWindowFocus: false,
 });
 export function usePriceAlerts() { return useQuery(priceAlertsQueryOptions); }
 
