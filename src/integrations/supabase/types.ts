@@ -292,6 +292,36 @@ export type Database = {
           },
         ]
       }
+      item_favorites: {
+        Row: {
+          created_at: string
+          id: string
+          item_id: number
+          user_name: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          item_id: number
+          user_name: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          item_id?: number
+          user_name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "item_favorites_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       price_history: {
         Row: {
           buy_price: number | null

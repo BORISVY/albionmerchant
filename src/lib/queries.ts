@@ -62,9 +62,17 @@ export function useCities() { return useQuery(citiesQueryOptions); }
 export const itemsQueryOptions = queryOptions({
   queryKey: ["items"],
   queryFn: async () => {
-    const { data, error } = await supabase.from("items").select("*").order("id");
-    if (error) throw error;
-    return data ?? [];
+    const allItems: any[] = [];
+    let offset = 0;
+    const limit = 1000;
+    while (true) {
+      const { data, error } = await supabase.from("items").select("*").order("id").range(offset, offset + limit - 1);
+      if (error) throw error;
+      if (!data || data.length === 0) break;
+      allItems.push(...data);
+      offset += limit;
+    }
+    return allItems;
   },
   staleTime: 5 * 60 * 1000,
   gcTime: 10 * 60 * 1000,
@@ -523,4 +531,58 @@ export function useCheckPriceAlerts() {
     }
     return triggered;
   }, [alerts.data, prices.data]);
+}
+
+// ---------- Favoritos ----------
+
+export const favoriteItemsQueryOptions = queryOptions({
+  queryKey: ["favorite_items"],
+  queryFn: async () => {
+    const { data, error } = await supabase.from("item_favorites").select("*");
+    if (error) throw error;
+    return data ?? [];
+  },
+  staleTime: 2 * 60 * 1000,
+  gcTime: 5 * 60 * 1000,
+  refetchOnWindowFocus: false,
+});
+export function useFavoriteItems() { return useQuery(favoriteItemsQueryOptions); }
+
+export function useToggleFavorite() {
+  const inv = useInvalidate(["price_alerts"]);
+  return useMutation({
+    mutationFn: async ({ itemId, userName }: { itemId: number; userName: string }) => {
+      // Verifica se já existe
+      const { data: existing } = await supabase
+        .from("item_favorites")
+        .select("id")
+        .eq("item_id", itemId)
+        .eq("user_name", userName)
+        .single();
+      
+      if (existing) {
+        // Remove o favorito
+        const { error } = await supabase.from("item_favorites").delete().eq("id", existing.id);
+        return { error, removed: true };
+      } else {
+        // Adiciona o favorito
+        const { error } = await supabase.from("item_favorites").insert({
+          item_id: itemId,
+          user_name: userName,
+        });
+        return { error, removed: false };
+      }
+    },
+  });
+}
+
+export function useDeleteFavorite() {
+  const inv = useInvalidate(["price_alerts"]);
+  return useMutation({
+    mutationFn: async ({ id }: { id: string }) => {
+      const { error } = await supabase.from("item_favorites").delete().eq("id", id);
+      return { error };
+    },
+    onSuccess: inv,
+  });
 }
